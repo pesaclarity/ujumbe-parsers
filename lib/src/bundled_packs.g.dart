@@ -321,7 +321,7 @@ schema: 1
 id: mpesa
 name: M-Pesa
 version: 0.4.0
-min_engine: 0.3.0
+min_engine: 0.3.1
 currency: KES
 utc_offset: "+03:00"
 senders:
@@ -401,6 +401,17 @@ rules:
     # message, so the app can tell them apart from draws and access fees.
     due_format: d/M/yy
     pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Fuliza M-(?:PESA|Pesa) amount is Ksh ?(?<amount>[\d,]+\.\d{2})\. Access Fee charged Ksh ?(?<fee>[\d,]+\.\d{2})\.(?: Total Fuliza M-(?:PESA|Pesa) outstanding amount is Ksh ?(?<owed>[\d,]+\.\d{2}) due on (?<due>\d{1,2}/\d{1,2}/\d{2})\.?)?'
+
+  # A full repayment clears Fuliza: nothing is owed after it, though the
+  # message prints no total. Engines before 0.5.0 skip this rule and read
+  # it with fuliza_repayment below.
+  - id: fuliza_repayment_full
+    min_engine: 0.5.0
+    type: fuliza_repayment
+    direction: out
+    settles: true
+    ignore_case: true
+    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Ksh ?(?<amount>[\d,]+\.\d{2}) from your M-PESA has been used to fully pay your outstanding Fuliza M-PESA(?: amount)?\..*?M-PESA balance is Ksh ?(?<balance>[\d,]+\.\d{2})\.'
 
   - id: fuliza_repayment
     type: fuliza_repayment

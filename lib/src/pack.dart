@@ -55,6 +55,7 @@ const featureMinEngine = <String, String>{
   'the loan_repayment type': '0.4.0',
   'institution on a rule': '0.4.0',
   'notices': '0.4.0',
+  'settles on a rule': '0.5.0',
 };
 
 /// Which way money moved, from the account holder's point of view.
@@ -200,6 +201,7 @@ class PackRule {
     this.direction,
     this.directionValues = const {},
     this.institution,
+    this.settles = false,
   });
 
   /// Unique within its pack, e.g. `sent`.
@@ -228,6 +230,11 @@ class PackRule {
   /// it is not this pack's own: KCB's confirmation of an M-Pesa payment to
   /// its paybill is `mpesa`. Null for the pack's own accounts.
   final String? institution;
+
+  /// Whether a message this rule reads says the debt is cleared, such as
+  /// "used to fully pay your outstanding Fuliza M-PESA": nothing is owed
+  /// after it, so the result's owed is 0 when the message prints no total.
+  final bool settles;
 }
 
 /// A message shape an institution sends that is known not to be a
@@ -487,6 +494,7 @@ class ParserPack {
       'due_format',
       'ignore_case',
       'institution',
+      'settles',
       'pattern',
     });
     final id = r.string('id', pattern: _idPattern);
@@ -502,6 +510,7 @@ class ParserPack {
       dateOnly: true,
     );
     final ignoreCase = r.boolean('ignore_case') ?? false;
+    final settles = r.boolean('settles') ?? false;
     final institution = r.string(
       'institution',
       optional: true,
@@ -539,6 +548,7 @@ class ParserPack {
       if (node.containsKey('due_format')) 'due_format',
       if (type == TransactionType.loanRepayment) 'the loan_repayment type',
       if (node.containsKey('institution')) 'institution on a rule',
+      if (node.containsKey('settles')) 'settles on a rule',
     };
 
     final directionText = r.string('direction', optional: true);
@@ -582,6 +592,7 @@ class ParserPack {
         direction: direction,
         directionValues: Map.unmodifiable(directionValues),
         institution: institution,
+        settles: settles,
       ),
       problems,
       features,
