@@ -158,6 +158,7 @@ New banks, SACCOs and wallets are the main way to contribute. Every pack is gate
    | `owed` or `due` group, or `due_format` | `0.3.0` |
    | `min_engine` on a rule | `0.3.1` (the first release after 0.3.0) |
    | `loan_repayment` type, `institution` on a rule, or `notices` | `0.4.0` |
+   | `settles` on a rule | `0.5.0` |
 
    To add a rule for a newer engine without cutting older phones off the rest of the pack, give that rule its own `min_engine`. An older engine skips just that rule, lists it in `ParserPack.skippedRules`, and sends its messages to the review inbox; it reads the rest of the pack as usual.
 

@@ -312,7 +312,9 @@ class SmsParser {
 
     final fee = optionalMoney('fee');
     final balance = optionalMoney('balance');
-    final owed = optionalMoney('owed');
+    // A rule that settles the debt leaves nothing owed when no total is
+    // printed.
+    final owed = optionalMoney('owed') ?? (rule.settles ? 0 : null);
     if (group('owed') != null && owed == null) return fail('unreadable owed');
     DateTime? due;
     final dueText = group('due');
