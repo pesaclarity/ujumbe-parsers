@@ -156,8 +156,8 @@ rules:
 schema: 1
 id: im_bank
 name: I&M Bank
-version: 0.2.0
-min_engine: 0.2.0
+version: 0.3.0
+min_engine: 0.6.0
 currency: KES
 utc_offset: "+03:00"
 senders:
@@ -167,6 +167,7 @@ time_format: dd-MMM-yyyy HH:mm
 rules:
   - id: account_alert
     type: bank
+    balance_type: available
     direction_values:
       debited: out
       credited: in
@@ -180,8 +181,8 @@ rules:
 schema: 1
 id: kcb
 name: KCB
-version: 0.4.2
-min_engine: 0.4.0
+version: 0.5.0
+min_engine: 0.6.0
 currency: KES
 utc_offset: "+03:00"
 senders:
@@ -263,6 +264,7 @@ rules:
 
   - id: account_alert
     type: bank
+    balance_type: available
     direction_values:
       debited: out
       credited: in
@@ -281,6 +283,7 @@ rules:
 
   - id: account_named
     type: bank
+    balance_type: available
     direction_values:
       debited: out
       credited: in
@@ -320,8 +323,8 @@ rules: []
 schema: 1
 id: mpesa
 name: M-Pesa
-version: 0.4.0
-min_engine: 0.3.1
+version: 0.5.0
+min_engine: 0.6.0
 currency: KES
 utc_offset: "+03:00"
 senders:
@@ -330,12 +333,18 @@ time_format: "d/M/yy 'at' h:mm a"
 
 # Rules are tried in order and the first match wins, so more specific
 # shapes (paybill, with "for account") come before general ones (sent).
+#
+# Every balance is the ledger balance: "New M-PESA balance" is the wallet's
+# posted balance after the transaction. It does not include the Fuliza
+# overdraft limit, and M-Pesa does not take holds or daily limits off it, so
+# it is not what the holder can spend now.
 rules:
   # Saving into Ziidi, Safaricom's money market fund, typed as the statement
   # pack types unit trust investments. Before "sent", which would also read
   # it. The app records the other side on the Ziidi account.
   - id: ziidi_deposit
     type: paybill
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2})\s+sent\s+to\s+(?<counterparty>ZIIDI(?:\s+[A-Z]+)*?)(?:\s+for\s+account\s+(?<account>\S+))?\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+at\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*New\s+M-PESA\s+balance\s+is\s+Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction\s+cost,\s+Ksh(?<fee>[\d,]+\.\d{2})\.'
 
@@ -343,22 +352,26 @@ rules:
   # printed. Before "paybill" and "sent", which would also read it.
   - id: airtel_money_sent
     type: sent
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2})\s+sent\s+to\s+(?<counterparty>AIRTEL\s+MONEY)(?:\s+for\s+account)?(?:\s+(?<account>\d{9,12}))?\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+at\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*New\s+M-PESA\s+balance\s+is\s+Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction\s+cost,\s+Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: paybill
     type: paybill
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?) for account (?<account>\S+) on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: sent
     type: sent
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}))? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   # Taking money out of Ziidi back into M-Pesa. Before "received".
   - id: ziidi_withdraw
     type: received
+    balance_type: ledger
     direction: in
     # Printed with no "at" before the time.
     time_format: "d/M/yy h:mm a"
@@ -366,6 +379,7 @@ rules:
 
   - id: received
     type: received
+    balance_type: ledger
     direction: in
     pattern: '^(?:Congratulations! )?(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*You have received Ksh(?<amount>[\d,]+\.\d{2}) from (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}|\d{5,7}))?\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
 
@@ -374,21 +388,25 @@ rules:
   # records it, and its balance, on the Pochi account rather than M-Pesa's.
   - id: pochi_received
     type: received
+    balance_type: ledger
     direction: in
     pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*You\s+have\s+received\s+Ksh(?<amount>[\d,]+\.\d{2})\s+from\s+(?<counterparty>.+?)(?:\s+(?<account>0\d{2,3}[\d*]{5,7}|\d{5,7}))?\.?\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+at\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*New\s+(?<own_account>Pochi)\s+balance\s+is\s+Ksh(?<balance>[\d,]+\.\d{2})\.'
 
   - id: till
     type: till
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) paid to (?<counterparty>.+?)\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: withdrawal
     type: withdrawal
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\s*Withdraw Ksh(?<amount>[\d,]+\.\d{2}) from (?<account>\d+) - (?<counterparty>.+?) New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: airtime
     type: airtime
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*You bought Ksh(?<amount>[\d,]+\.\d{2}) of airtime on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
@@ -408,6 +426,7 @@ rules:
   - id: fuliza_repayment_full
     min_engine: 0.5.0
     type: fuliza_repayment
+    balance_type: ledger
     direction: out
     settles: true
     ignore_case: true
@@ -415,6 +434,7 @@ rules:
 
   - id: fuliza_repayment
     type: fuliza_repayment
+    balance_type: ledger
     direction: out
     # Wording varies: "M-Pesa" in mixed case, and "outstanding Fuliza
     # M-PESA amount" on partial repayments.
@@ -426,6 +446,7 @@ rules:
   # recipient ("debited").
   - id: reversal
     type: reversal
+    balance_type: ledger
     direction_values:
       credited: in
       debited: out
@@ -434,23 +455,27 @@ rules:
   # M-Shwari savings, typed as the statement pack types them.
   - id: mshwari_deposit
     type: paybill
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred to (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*New M-Shwari saving account balance is Ksh[\d,]+\.\d{2}\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
 
   - id: mshwari_withdraw
     type: received
+    balance_type: ledger
     direction: in
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred from (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-Shwari balance is Ksh[\d,]+\.\d{2}\s*\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
 
   # Airtime for another number; "account" holds that number.
   - id: airtime_other
     type: airtime
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) of airtime for (?<account>\d{9,12}) on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
 
   # Cash deposited at an agent.
   - id: deposit
     type: received
+    balance_type: ledger
     direction: in
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*On (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\s*Give Ksh(?<amount>[\d,]+\.\d{2}) cash to (?<counterparty>.+?)\s+New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
 ''',

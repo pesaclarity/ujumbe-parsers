@@ -50,6 +50,7 @@
                   "amount_minor": { "type": "integer", "minimum": 0 },
                   "fee_minor": { "type": "integer", "minimum": 0 },
                   "balance_minor": { "type": "integer" },
+                  "balance_type": { "description": "What balance_minor is; defaults to unspecified when balance_minor is given.", "enum": ["available", "ledger", "unspecified"] },
                   "owed_minor": { "type": "integer", "minimum": 0 },
                   "due": { "type": "string" },
                   "receipt": { "type": "string" },

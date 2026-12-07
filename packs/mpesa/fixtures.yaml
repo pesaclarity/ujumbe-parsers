@@ -12,6 +12,7 @@ samples:
       amount_minor: 150000
       fee_minor: 1500
       balance_minor: 325000
+      balance_type: ledger
       receipt: TJA0000001
       counterparty: JANE DOE
       account: 0700***001
@@ -27,6 +28,7 @@ samples:
       amount_minor: 120000
       fee_minor: 1500
       balance_minor: 203500
+      balance_type: ledger
       receipt: TJA0000002
       counterparty: EXAMPLE POWER LTD
       account: '1234567890'
@@ -41,6 +43,7 @@ samples:
       direction: in
       amount_minor: 200000
       balance_minor: 403500
+      balance_type: ledger
       receipt: TJA0000003
       counterparty: JOHN KAMAU
       account: 0700***002
@@ -55,6 +58,7 @@ samples:
       direction: in
       amount_minor: 500000
       balance_minor: 890450
+      balance_type: ledger
       receipt: TJA0000010
       counterparty: EXAMPLE SACCO
       time: '2026-10-27T08:05:00+03:00'
@@ -69,6 +73,7 @@ samples:
       amount_minor: 35000
       fee_minor: 0
       balance_minor: 368500
+      balance_type: ledger
       receipt: TJA0000004
       counterparty: EXAMPLE GROCERS
       time: '2026-10-26T13:45:00+03:00'
@@ -83,6 +88,7 @@ samples:
       amount_minor: 100000
       fee_minor: 2900
       balance_minor: 265600
+      balance_type: ledger
       receipt: TJA0000005
       counterparty: EXAMPLE AGENT SHOP NAIROBI
       account: '123456'
@@ -98,6 +104,7 @@ samples:
       amount_minor: 10000
       fee_minor: 0
       balance_minor: 255600
+      balance_type: ledger
       receipt: TJA0000006
       time: '2026-10-26T19:00:00+03:00'
 
@@ -141,6 +148,7 @@ samples:
       direction: out
       amount_minor: 15150
       balance_minor: 875300
+      balance_type: ledger
       receipt: TJA0000008
       time: '2026-10-27T08:05:10+03:00'
       owed_minor: 0
@@ -155,6 +163,7 @@ samples:
       direction: out
       amount_minor: 10100
       balance_minor: 189900
+      balance_type: ledger
       receipt: TJA0000021
       time: '2026-10-28T09:00:00+03:00'
       owed_minor: 0
@@ -169,6 +178,7 @@ samples:
       direction: out
       amount_minor: 5000
       balance_minor: 0
+      balance_type: ledger
       receipt: TJA0000022
       time: '2026-10-29T07:30:00+03:00'
 
@@ -181,6 +191,7 @@ samples:
       direction: in
       amount_minor: 150000
       balance_minor: 405600
+      balance_type: ledger
       receipt: TJA0000009
       account: TJA0000001
       time: '2026-10-26T20:00:00+03:00'
@@ -195,6 +206,7 @@ samples:
       amount_minor: 30000
       fee_minor: 0
       balance_minor: 295000
+      balance_type: ledger
       receipt: TJA0000010
       counterparty: MARY ATIENO
       time: '2026-10-26T09:20:00+03:00'
@@ -208,6 +220,7 @@ samples:
       direction: in
       amount_minor: 500000
       balance_minor: 903500
+      balance_type: ledger
       receipt: TJA0000011
       counterparty: EXAMPLE BANK 1
       account: '522522'
@@ -222,6 +235,7 @@ samples:
       direction: in
       amount_minor: 80000
       balance_minor: 983500
+      balance_type: ledger
       receipt: TJA0000012
       counterparty: EXAMPLE WALLET B2C
       time: '2026-10-26T10:15:00+03:00'
@@ -235,6 +249,7 @@ samples:
       direction: in
       amount_minor: 200000
       balance_minor: 1080600
+      balance_type: ledger
       receipt: TJA0000013
       counterparty: EXAMPLE AGENT SHOP
       time: '2026-10-26T14:30:00+03:00'
@@ -248,6 +263,7 @@ samples:
       direction: out
       amount_minor: 5000
       balance_minor: 1065600
+      balance_type: ledger
       receipt: TJA0000014
       account: '0700000003'
       time: '2026-10-26T15:05:00+03:00'
@@ -277,6 +293,7 @@ samples:
       amount_minor: 50000
       fee_minor: 0
       balance_minor: 24750
+      balance_type: ledger
       receipt: TJA0000016
       counterparty: M-Shwari
       time: '2026-10-26T16:00:00+03:00'
@@ -291,6 +308,7 @@ samples:
       amount_minor: 20000
       fee_minor: 0
       balance_minor: 44750
+      balance_type: ledger
       receipt: TJA0000017
       counterparty: M-Shwari
       time: '2026-10-26T16:10:00+03:00'
@@ -304,6 +322,7 @@ samples:
       direction: out
       amount_minor: 30000
       balance_minor: 14750
+      balance_type: ledger
       receipt: TJA0000018
       account: TJA0000011
       time: '2026-10-26T17:00:00+03:00'
@@ -328,6 +347,7 @@ samples:
       amount_minor: 100000
       fee_minor: 0
       balance_minor: 5000
+      balance_type: ledger
       receipt: TJA0000030
       counterparty: ZIIDI
       time: '2026-11-12T14:30:00+03:00'
@@ -342,6 +362,7 @@ samples:
       direction: in
       amount_minor: 60000
       balance_minor: 65000
+      balance_type: ledger
       receipt: TJA0000031
       counterparty: ZIIDI
       time: '2026-11-13T17:03:00+03:00'
@@ -356,6 +377,7 @@ samples:
       amount_minor: 50000
       fee_minor: 0
       balance_minor: 150050
+      balance_type: ledger
       receipt: TJA0000033
       counterparty: M-Shwari
       time: '2026-11-13T10:00:00+03:00'
@@ -370,6 +392,7 @@ samples:
       amount_minor: 30000
       fee_minor: 0
       balance_minor: 120050
+      balance_type: ledger
       receipt: TJA0000034
       counterparty: M-Shwari
       time: '2026-11-13T10:30:00+03:00'
@@ -384,6 +407,7 @@ samples:
       direction: in
       amount_minor: 40000
       balance_minor: 150050
+      balance_type: ledger
       receipt: TJA0000035
       counterparty: ETICA CAPITAL LTD
       time: '2026-11-14T11:10:00+03:00'
@@ -398,6 +422,7 @@ samples:
       direction: in
       amount_minor: 200000
       balance_minor: 500050
+      balance_type: ledger
       receipt: TJA0000036
       counterparty: KCB 1
       account: '522522'
@@ -414,6 +439,7 @@ samples:
       amount_minor: 10000
       fee_minor: 1500
       balance_minor: 488550
+      balance_type: ledger
       receipt: TJA0000037
       counterparty: AIRTEL MONEY
       account: '0730000000'
@@ -429,6 +455,7 @@ samples:
       amount_minor: 5000
       fee_minor: 700
       balance_minor: 482850
+      balance_type: ledger
       receipt: TJA0000038
       counterparty: AIRTEL MONEY
       time: '2026-11-14T15:10:00+03:00'
@@ -442,6 +469,7 @@ samples:
       direction: in
       amount_minor: 20000
       balance_minor: 120000
+      balance_type: ledger
       receipt: TJA0000039
       counterparty: JOHN DOE
       account: 0711***000
@@ -458,6 +486,7 @@ samples:
       amount_minor: 3000
       fee_minor: 0
       balance_minor: 12050
+      balance_type: ledger
       receipt: TJA0000044
       counterparty: AIRTEL MONEY
       account: '254730000000'
@@ -473,6 +502,7 @@ samples:
       amount_minor: 25000
       fee_minor: 700
       balance_minor: 87050
+      balance_type: ledger
       receipt: TJA0000045
       counterparty: JANE DOE
       account: 0700***001
@@ -487,6 +517,7 @@ samples:
       direction: in
       amount_minor: 15000
       balance_minor: 135000
+      balance_type: ledger
       receipt: TJA0000046
       counterparty: jane doe
       account: 0700***002

@@ -147,7 +147,7 @@ Dear esteemed client, your monthly statement for account 000000M is ready. Log i
 
 ## I&M Bank
 
-Pack `im_bank` 0.2.0 · senders `I&M` · rules `account_alert`
+Pack `im_bank` 0.3.0 · senders `I&M` · rules `account_alert`
 
 **account debited** (`I&M` → `account_alert` · money out)
 
@@ -169,7 +169,7 @@ Dear Customer, your account 0000****002 has been credited with EUR 2,000.00 on 0
 
 ## KCB
 
-Pack `kcb` 0.4.2 · senders `KCB` · rules `loan_repayment`, `account_movement`, `mpesa_paybill`, `mpesa_received`, `pesalink_sent`, `card_payment`, `account_alert`, `wallet_transfer`, `account_named` · notices `declined_card_payment`
+Pack `kcb` 0.5.0 · senders `KCB` · rules `loan_repayment`, `account_movement`, `mpesa_paybill`, `mpesa_received`, `pesalink_sent`, `card_payment`, `account_alert`, `wallet_transfer`, `account_named` · notices `declined_card_payment`
 
 **repay a salary advance from the KCB account** (`KCB` → `loan_repayment` · money out)
 
@@ -297,7 +297,7 @@ Example alert: KES 2,500.00 received from JANE DOE on 26/10/2026 at 10:02. Ref E
 
 ## M-Pesa
 
-Pack `mpesa` 0.4.0 · senders `MPESA` · rules `ziidi_deposit`, `airtel_money_sent`, `paybill`, `sent`, `ziidi_withdraw`, `received`, `pochi_received`, `till`, `withdrawal`, `airtime`, `fuliza`, `fuliza_repayment_full`, `fuliza_repayment`, `reversal`, `mshwari_deposit`, `mshwari_withdraw`, `airtime_other`, `deposit`
+Pack `mpesa` 0.5.0 · senders `MPESA` · rules `ziidi_deposit`, `airtel_money_sent`, `paybill`, `sent`, `ziidi_withdraw`, `received`, `pochi_received`, `till`, `withdrawal`, `airtime`, `fuliza`, `fuliza_repayment_full`, `fuliza_repayment`, `reversal`, `mshwari_deposit`, `mshwari_withdraw`, `airtime_other`, `deposit`
 
 **send money to a person** (`MPESA` → `sent` · money out)
 

@@ -5,8 +5,8 @@
 schema: 1
 id: kcb
 name: KCB
-version: 0.4.2
-min_engine: 0.4.0
+version: 0.5.0
+min_engine: 0.6.0
 currency: KES
 utc_offset: "+03:00"
 senders:
@@ -88,6 +88,7 @@ rules:
 
   - id: account_alert
     type: bank
+    balance_type: available
     direction_values:
       debited: out
       credited: in
@@ -106,6 +107,7 @@ rules:
 
   - id: account_named
     type: bank
+    balance_type: available
     direction_values:
       debited: out
       credited: in

@@ -144,6 +144,7 @@ samples:
       direction: out
       amount_minor: 300000
       balance_minor: 700000
+      balance_type: available
       receipt: KCB0000000001
       own_account: '****0001'
       time: '2026-10-26T15:20:00+03:00'
@@ -157,6 +158,7 @@ samples:
       direction: in
       amount_minor: 1250050
       balance_minor: 1950050
+      balance_type: available
       receipt: KCB0000000002
       own_account: '****0001'
       time: '2026-10-27T09:00:00+03:00'
@@ -170,6 +172,7 @@ samples:
       direction: out
       amount_minor: 25000
       balance_minor: 125000
+      balance_type: available
       currency: USD
       receipt: KCB0000000009
       own_account: '****0002'
@@ -211,6 +214,7 @@ samples:
       direction: in
       amount_minor: 200000
       balance_minor: 900000
+      balance_type: available
       receipt: KCB0000000004
       counterparty: JOHN KAMAU
       own_account: '****1234'
