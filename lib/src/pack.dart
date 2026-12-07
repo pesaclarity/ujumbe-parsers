@@ -56,6 +56,7 @@ const featureMinEngine = <String, String>{
   'institution on a rule': '0.4.0',
   'notices': '0.4.0',
   'settles on a rule': '0.5.0',
+  'balance_type on a rule': '0.6.0',
 };
 
 /// Which way money moved, from the account holder's point of view.
@@ -75,6 +76,33 @@ enum Direction {
   static Direction? fromCode(String code) {
     for (final d in values) {
       if (d.code == code) return d;
+    }
+    return null;
+  }
+}
+
+/// What a message's reported balance is, as the message words it.
+enum BalanceType {
+  /// What can be spent now ("Avail balance", "available balance"): holds
+  /// and uncleared funds are already taken off.
+  available('available'),
+
+  /// The posted balance ("ledger", "actual" or "book balance"), before
+  /// holds and uncleared funds.
+  ledger('ledger'),
+
+  /// The message does not say which.
+  unspecified('unspecified');
+
+  const BalanceType(this.code);
+
+  /// The value used in pack, fixture and output files.
+  final String code;
+
+  /// Looks up a balance type by its [code], or returns `null`.
+  static BalanceType? fromCode(String code) {
+    for (final t in values) {
+      if (t.code == code) return t;
     }
     return null;
   }
@@ -202,6 +230,7 @@ class PackRule {
     this.directionValues = const {},
     this.institution,
     this.settles = false,
+    this.balanceType = BalanceType.unspecified,
   });
 
   /// Unique within its pack, e.g. `sent`.
@@ -235,6 +264,10 @@ class PackRule {
   /// "used to fully pay your outstanding Fuliza M-PESA": nothing is owed
   /// after it, so the result's owed is 0 when the message prints no total.
   final bool settles;
+
+  /// What the `balance` group reads: the balance the message calls
+  /// available, its ledger balance, or unspecified when it does not say.
+  final BalanceType balanceType;
 }
 
 /// A message shape an institution sends that is known not to be a
@@ -495,6 +528,7 @@ class ParserPack {
       'ignore_case',
       'institution',
       'settles',
+      'balance_type',
       'pattern',
     });
     final id = r.string('id', pattern: _idPattern);
@@ -511,6 +545,15 @@ class ParserPack {
     );
     final ignoreCase = r.boolean('ignore_case') ?? false;
     final settles = r.boolean('settles') ?? false;
+    final balanceTypeText = r.string('balance_type', optional: true);
+    final balanceType = balanceTypeText == null
+        ? BalanceType.unspecified
+        : BalanceType.fromCode(balanceTypeText);
+    if (balanceTypeText != null && balanceType == null) {
+      problems.add(
+        '$at.balance_type: must be available, ledger or unspecified',
+      );
+    }
     final institution = r.string(
       'institution',
       optional: true,
@@ -538,6 +581,11 @@ class ParserPack {
     if (groups.contains('due') && dueFormat == null) {
       problems.add('$at: captures "due" but no due_format is set');
     }
+    if (balanceTypeText != null &&
+        pattern != null &&
+        !groups.contains('balance')) {
+      problems.add('$at: sets balance_type but captures no "balance" group');
+    }
     if (groups.contains('time') && format == null) {
       problems.add('$at: captures "time" but no time_format is set');
     }
@@ -549,6 +597,7 @@ class ParserPack {
       if (type == TransactionType.loanRepayment) 'the loan_repayment type',
       if (node.containsKey('institution')) 'institution on a rule',
       if (node.containsKey('settles')) 'settles on a rule',
+      if (node.containsKey('balance_type')) 'balance_type on a rule',
     };
 
     final directionText = r.string('direction', optional: true);
@@ -593,6 +642,7 @@ class ParserPack {
         directionValues: Map.unmodifiable(directionValues),
         institution: institution,
         settles: settles,
+        balanceType: balanceType!,
       ),
       problems,
       features,

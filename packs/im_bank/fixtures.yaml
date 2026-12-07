@@ -11,6 +11,7 @@ samples:
       direction: out
       amount_minor: 250000
       balance_minor: 1000000
+      balance_type: available
       receipt: IMB000000001
       own_account: 0000****001
       time: '2026-10-26T14:05:00+03:00'
@@ -24,6 +25,7 @@ samples:
       direction: in
       amount_minor: 4500000
       balance_minor: 5500000
+      balance_type: available
       receipt: IMB000000002
       own_account: 0000****001
       time: '2026-10-28T08:30:00+03:00'
@@ -37,6 +39,7 @@ samples:
       direction: in
       amount_minor: 200000
       balance_minor: 245000
+      balance_type: available
       currency: EUR
       receipt: IMB000000003
       own_account: 0000****002

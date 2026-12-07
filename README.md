@@ -138,7 +138,7 @@ New banks, SACCOs and wallets are the main way to contribute. Every pack is gate
    | `owed` | A debt's total still owed after this message, such as Fuliza's outstanding amount |
    | `due` | When that debt is due, a date read with the rule's `due_format` |
 
-   Rules are tried in order and the first match wins, so put specific shapes before general ones. When a message describes money moving on another institution's account, such as a bank's confirmation of an M-Pesa payment into it, set `institution` on the rule to that institution's pack id (`institution: mpesa`); the app then records it on that account, and the bank's own alert records the other side. Set `ignore_case: true` on a rule when the institution's wording changes case (`M-PESA` and `M-Pesa`). Sender IDs always compare without case, so `AirtelMoney` matches `airtelmoney`. If a message prints no time, the engine uses the time the phone received it. Then set `min_engine` if the pack uses a newer feature (see Engine versions below).
+   Rules are tried in order and the first match wins, so put specific shapes before general ones. When a message describes money moving on another institution's account, such as a bank's confirmation of an M-Pesa payment into it, set `institution` on the rule to that institution's pack id (`institution: mpesa`); the app then records it on that account, and the bank's own alert records the other side. A rule that captures `balance` says what it is with `balance_type`: `available` when the message calls it available ("Avail Bal", "available balance"), `ledger` for a ledger, actual or book balance (M-Pesa's "New M-PESA balance" is the wallet's posted balance, so ledger), else leave it out for `unspecified`. A parsed transaction's `balanceType` is null exactly when its `balanceMinor` is; a fixture that gives `balance_minor` without `balance_type` expects `unspecified`. Set `ignore_case: true` on a rule when the institution's wording changes case (`M-PESA` and `M-Pesa`). Sender IDs always compare without case, so `AirtelMoney` matches `airtelmoney`. If a message prints no time, the engine uses the time the phone received it. Then set `min_engine` if the pack uses a newer feature (see Engine versions below).
 
    **Notices.** Some messages from a selected sender are known not to be transactions: a declined card payment, a balance enquiry printed like a card transaction of KES 0. Rather than leave them in the review inbox, list them under `notices`, each with an `id` and a `pattern` (and `ignore_case` if needed):
 
@@ -159,6 +159,7 @@ New banks, SACCOs and wallets are the main way to contribute. Every pack is gate
    | `min_engine` on a rule | `0.3.1` (the first release after 0.3.0) |
    | `loan_repayment` type, `institution` on a rule, or `notices` | `0.4.0` |
    | `settles` on a rule | `0.5.0` |
+   | `balance_type` on a rule | `0.6.0` |
 
    To add a rule for a newer engine without cutting older phones off the rest of the pack, give that rule its own `min_engine`. An older engine skips just that rule, lists it in `ParserPack.skippedRules`, and sends its messages to the review inbox; it reads the rest of the pack as usual.
 

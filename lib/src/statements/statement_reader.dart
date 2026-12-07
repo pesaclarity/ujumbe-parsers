@@ -466,6 +466,8 @@ class StatementReader {
           rawHash: line.rawHash,
           feeMinor: fee,
           balanceMinor: balance,
+          // Statement packs do not say what their balance column is yet.
+          balanceType: balance == null ? null : BalanceType.unspecified,
           // The reversal prints the reference of what it undoes, which is
           // kept as its account, as for a reversal message.
           receipt: undone != null ? null : line.reference,

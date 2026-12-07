@@ -109,6 +109,7 @@ final class ParsedTransaction extends ParseResult {
     required this.rawHash,
     this.feeMinor,
     this.balanceMinor,
+    this.balanceType,
     this.receipt,
     this.counterparty,
     this.account,
@@ -155,6 +156,10 @@ final class ParsedTransaction extends ParseResult {
 
   /// Account balance after the transaction in minor units, if stated.
   final int? balanceMinor;
+
+  /// What [balanceMinor] is: available, ledger or unspecified, as the
+  /// message words it. Null exactly when [balanceMinor] is.
+  final BalanceType? balanceType;
 
   /// The institution's reference, e.g. an M-Pesa receipt number.
   final String? receipt;
@@ -362,6 +367,7 @@ class SmsParser {
       rawHash: rawHash,
       feeMinor: fee,
       balanceMinor: balance,
+      balanceType: balance == null ? null : rule.balanceType,
       receipt: group('receipt'),
       // Names are often printed with two spaces between words.
       counterparty: group('counterparty')?.replaceAll(_spaces, ' '),
