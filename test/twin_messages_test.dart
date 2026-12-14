@@ -70,4 +70,34 @@ void main() {
     expect(pochi.ruleId, 'pochi_received');
     expect(pochi.ownAccount, 'Pochi');
   });
+
+  test('an NCBA M-Pesa transfer and its debit alert share the M-Pesa ref', () {
+    final alert = parse(
+      'NCBA_BANK',
+      'Your account 100****001 has been debited with KES 600.00 on '
+          '11/11/2026 at 20:29. Ref: TJA0000001. For queries call 0700000000.',
+    );
+    final transfer = parse(
+      'NCBA_BANK',
+      'Dear JANE DOE, your MPESA transfer of KES. 600.00 to John Example '
+          '(254700000001) has been processed successfully. MPESA ref number '
+          'TJA0000001. NCBA, Go for it.',
+    );
+    expect(alert.accountInstitution, transfer.accountInstitution);
+    expect(alert.direction, Direction.outgoing);
+    expect(transfer.direction, Direction.outgoing);
+    expect(alert.receipt, transfer.receipt);
+    expect(alert.amountMinor, transfer.amountMinor);
+  });
+
+  test('NCBA_BANK and NCBA_LOOP go to their own packs', () {
+    final bank = parser.parse(
+      SmsMessage(sender: 'NCBA_BANK', body: 'Hello', receivedAt: at),
+    );
+    final loop = parser.parse(
+      SmsMessage(sender: 'NCBA_LOOP', body: 'Hello', receivedAt: at),
+    );
+    expect((bank as Unmatched).packId, 'ncba');
+    expect((loop as Unmatched).packId, 'loop');
+  });
 }

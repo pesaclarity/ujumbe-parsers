@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../schema/pack.schema.json
+# Shapes from NCBA Bank alerts, rewritten as synthetic patterns.
+#
+# An M-Pesa transfer out of NCBA comes with a debit alert for the same
+# money, and both print the M-Pesa reference ("Ref:" in the alert, "MPESA
+# ref number" in the confirmation). Both read it as "receipt", on the NCBA
+# account, outgoing and for the same amount, so they are twins and the app
+# keeps one transaction. An M-Pesa deposit into NCBA is recorded on M-Pesa's
+# account (institution: mpesa), as KCB's mpesa_paybill is; NCBA's credit
+# alert records the NCBA side.
+schema: 1
+id: ncba
+name: NCBA Bank
+version: 0.1.0
+min_engine: 0.4.0
+currency: KES
+utc_offset: "+03:00"
+senders:
+  - NCBA_BANK
+  - NCBA
+time_format: "dd/MM/yyyy 'at' HH:mm"
+
+rules:
+  # Plain debit or credit alert on the account. The debit sometimes adds
+  # "for payment" and prints "Bank Ref:" instead of "Ref:".
+  - id: account_alert
+    type: bank
+    direction_values:
+      debited: out
+      credited: in
+    pattern: '^Your account (?<own_account>[\d*]+) has been (?<direction>debited|credited) with (?<currency>[A-Z]{3}) ?(?<amount>[\d,]+(?:\.\d{1,2})?) on (?<time>\d{2}/\d{2}/\d{4} at \d{2}:\d{2})(?: for payment)?\. (?:Bank )?Ref: (?<receipt>[A-Z0-9]+)\.'
+
+  # Sent from NCBA to an M-Pesa wallet, with or without the recipient. The
+  # message prints no time. "receipt" is the M-Pesa reference and
+  # "account" the recipient's phone. The debit alert for the same money is
+  # read by account_alert and shares this "receipt", so the two are twins.
+  - id: mpesa_transfer
+    type: sent
+    direction: out
+    pattern: '^Dear [^,]+, your MPESA transfer of KES\. ?(?<amount>[\d,]+(?:\.\d{1,2})?)(?: to (?<counterparty>.+?) \(?(?<account>\d{9,12})\)?)? has been processed successfully\. MPESA ref number (?<receipt>[A-Z0-9]+)\.'
+
+  # Paid from NCBA to an M-Pesa till. "receipt" is NCBA's reference and
+  # "account" the M-Pesa reference.
+  - id: till_payment
+    type: till
+    direction: out
+    pattern: '^Mpesa Till transfer of KES\.? ?(?<amount>[\d,]+(?:\.\d{1,2})?) to (?<counterparty>.+?) BANK REF\. (?<receipt>[A-Z0-9]+) MPESA REF\. (?<account>[A-Z0-9]+) was successful\.'
+
+  # NCBA's confirmation of an M-Pesa payment into the NCBA account. The
+  # money left the M-Pesa wallet, so the rule names M-Pesa's account; NCBA's
+  # own credit alert records the other side. "account" is the NCBA account
+  # paid into (masked) and "receipt" the M-Pesa reference.
+  - id: mpesa_deposit
+    type: paybill
+    direction: out
+    institution: mpesa
+    time_format: "dd/MM/yyyy hh:mm a"
+    pattern: '^Dear .+? your transaction of KES ?(?<amount>[\d,]+(?:\.\d{1,2})?) to (?<counterparty>.+?) Acc (?<account>[\d*]+) has been received with Mpesa Ref (?<receipt>[A-Z0-9]+) on (?<time>\d{2}/\d{2}/\d{4} \d{2}:\d{2} [AP]M)\.'
