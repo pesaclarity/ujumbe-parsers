@@ -483,13 +483,13 @@ rules:
 # yaml-language-server: $schema=../../schema/pack.schema.json
 # Shapes from NCBA Bank alerts, rewritten as synthetic patterns.
 #
-# An M-Pesa transfer out of NCBA and an M-Pesa deposit into NCBA each come
-# with a separate debit or credit alert for the same money. The deposit
-# confirmation names M-Pesa's account (institution: mpesa), so the credit
-# alert records the NCBA side, as KCB's mpesa_paybill does. The transfer
-# confirmation and its debit alert both describe the NCBA account and carry
-# different references, so the engine cannot link them; both are read with
-# their amount, references and time so the app can pair them.
+# An M-Pesa transfer out of NCBA comes with a debit alert for the same
+# money, and both print the M-Pesa reference ("Ref:" in the alert, "MPESA
+# ref number" in the confirmation). Both read it as "receipt", on the NCBA
+# account, outgoing and for the same amount, so they are twins and the app
+# keeps one transaction. An M-Pesa deposit into NCBA is recorded on M-Pesa's
+# account (institution: mpesa), as KCB's mpesa_paybill is; NCBA's credit
+# alert records the NCBA side.
 schema: 1
 id: ncba
 name: NCBA Bank
@@ -498,6 +498,7 @@ min_engine: 0.4.0
 currency: KES
 utc_offset: "+03:00"
 senders:
+  - NCBA_BANK
   - NCBA
 time_format: "dd/MM/yyyy 'at' HH:mm"
 
@@ -514,7 +515,7 @@ rules:
   # Sent from NCBA to an M-Pesa wallet, with or without the recipient. The
   # message prints no time. "receipt" is the M-Pesa reference and
   # "account" the recipient's phone. The debit alert for the same money is
-  # read by account_alert.
+  # read by account_alert and shares this "receipt", so the two are twins.
   - id: mpesa_transfer
     type: sent
     direction: out

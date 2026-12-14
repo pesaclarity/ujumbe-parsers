@@ -518,51 +518,51 @@ TJA0000046 Confirmed.You have received Ksh150.00 from jane  doe 0700***002 on 17
 
 ## NCBA Bank
 
-Pack `ncba` 0.1.0 · senders `NCBA` · rules `account_alert`, `mpesa_transfer`, `till_payment`, `mpesa_deposit`
+Pack `ncba` 0.1.0 · senders `NCBA_BANK`, `NCBA` · rules `account_alert`, `mpesa_transfer`, `till_payment`, `mpesa_deposit`
 
-**account debited** (`NCBA` → `account_alert` · money out)
+**account debited** (`NCBA_BANK` → `account_alert` · money out)
 
 ```text
-Your account 100****001 has been debited with KES 600.00 on 11/11/2026 at 20:29. Ref: FTA26000AAAAA. For queries call 0700000000.
+Your account 100****001 has been debited with KES 600.00 on 11/11/2026 at 20:29. Ref: TJA0000001. For queries call 0700000000.
 ```
 
-**account debited for payment with a bank ref** (`NCBA` → `account_alert` · money out)
+**account debited for payment with a bank ref** (`NCBA_BANK` → `account_alert` · money out)
 
 ```text
 Your account 100****001 has been debited with KES 1,250.00 on 12/11/2026 at 18:41 for payment. Bank Ref: FTA26000BBBBB. For queries call 0700000000.
 ```
 
-**account credited** (`NCBA` → `account_alert` · money in)
+**account credited** (`NCBA_BANK` → `account_alert` · money in)
 
 ```text
 Your account 100****001 has been credited with KES 700.00 on 10/11/2026 at 11:14. Ref: FTA26000CCCCC. For queries call 0700000000.
 ```
 
-**M-Pesa transfer to a name with the phone in brackets** (`NCBA` → `mpesa_transfer` · money out)
+**M-Pesa transfer to a name with the phone in brackets** (`NCBA_BANK` → `mpesa_transfer` · money out)
 
 ```text
 Dear JANE DOE, your MPESA transfer of KES. 600.00 to John Example (254700000001) has been processed successfully. MPESA ref number TJA0000001. NCBA, Go for it.
 ```
 
-**M-Pesa transfer to a name with a bare phone** (`NCBA` → `mpesa_transfer` · money out)
+**M-Pesa transfer to a name with a bare phone** (`NCBA_BANK` → `mpesa_transfer` · money out)
 
 ```text
 Dear JANE DOE, your MPESA transfer of KES. 450.00 to Mary Sample 254700000002 has been processed successfully. MPESA ref number TJA0000002. NCBA, Go for it.
 ```
 
-**M-Pesa transfer with no recipient** (`NCBA` → `mpesa_transfer` · money out)
+**M-Pesa transfer with no recipient** (`NCBA_BANK` → `mpesa_transfer` · money out)
 
 ```text
 Dear JANE DOE, your MPESA transfer of KES. 300.00 has been processed successfully. MPESA ref number TJA0000003. NCBA, Go for it.
 ```
 
-**M-Pesa deposit into the NCBA account** (`NCBA` → `mpesa_deposit` · money out)
+**M-Pesa deposit into the NCBA account** (`NCBA_BANK` → `mpesa_deposit` · money out)
 
 ```text
 Dear JANE DOE your transaction of KES 700.00 to JANE DOE Acc 10******01 has been received with Mpesa Ref TJA0000004 on 10/11/2026 11:15 AM. NCBA, Go for it
 ```
 
-**till payment** (`NCBA` → `till_payment` · money out)
+**till payment** (`NCBA_BANK` → `till_payment` · money out)
 
 ```text
 Mpesa Till transfer of KES 500.00 to Example Grocers Westlands BANK REF. FTA26000DDDDD MPESA REF. TJA0000005 was successful. NCBA, Go for it.

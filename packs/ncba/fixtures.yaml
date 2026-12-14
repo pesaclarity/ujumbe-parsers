@@ -2,9 +2,10 @@
 # Synthetic messages only: fake names, masked fake numbers, made-up references.
 pack: ncba
 samples:
+  # The twin of the first M-Pesa transfer below: same reference and amount.
   - name: account debited
-    sender: NCBA
-    body: 'Your account 100****001 has been debited with KES 600.00 on 11/11/2026 at 20:29. Ref: FTA26000AAAAA. For queries call 0700000000.'
+    sender: NCBA_BANK
+    body: 'Your account 100****001 has been debited with KES 600.00 on 11/11/2026 at 20:29. Ref: TJA0000001. For queries call 0700000000.'
     expect:
       rule: account_alert
       type: bank
@@ -12,11 +13,11 @@ samples:
       amount_minor: 60000
       currency: KES
       own_account: 100****001
-      receipt: FTA26000AAAAA
+      receipt: TJA0000001
       time: '2026-11-11T20:29:00+03:00'
 
   - name: account debited for payment with a bank ref
-    sender: NCBA
+    sender: NCBA_BANK
     body: 'Your account 100****001 has been debited with KES 1,250.00 on 12/11/2026 at 18:41 for payment. Bank Ref: FTA26000BBBBB. For queries call 0700000000.'
     expect:
       rule: account_alert
@@ -29,7 +30,7 @@ samples:
       time: '2026-11-12T18:41:00+03:00'
 
   - name: account credited
-    sender: NCBA
+    sender: NCBA_BANK
     body: 'Your account 100****001 has been credited with KES 700.00 on 10/11/2026 at 11:14. Ref: FTA26000CCCCC. For queries call 0700000000.'
     expect:
       rule: account_alert
@@ -41,8 +42,9 @@ samples:
       receipt: FTA26000CCCCC
       time: '2026-11-10T11:14:00+03:00'
 
+  # The twin of the first debit alert above: same reference and amount.
   - name: M-Pesa transfer to a name with the phone in brackets
-    sender: NCBA
+    sender: NCBA_BANK
     received_at: '2026-11-11T20:30:00+03:00'
     body: 'Dear JANE DOE, your MPESA transfer of KES. 600.00 to John Example (254700000001) has been processed successfully. MPESA ref number TJA0000001. NCBA, Go for it.'
     expect:
@@ -56,7 +58,7 @@ samples:
       time: '2026-11-11T20:30:00+03:00'
 
   - name: M-Pesa transfer to a name with a bare phone
-    sender: NCBA
+    sender: NCBA_BANK
     received_at: '2026-11-12T09:05:00+03:00'
     body: 'Dear JANE DOE, your MPESA transfer of KES. 450.00 to Mary Sample 254700000002 has been processed successfully. MPESA ref number TJA0000002. NCBA, Go for it.'
     expect:
@@ -70,7 +72,7 @@ samples:
       time: '2026-11-12T09:05:00+03:00'
 
   - name: M-Pesa transfer with no recipient
-    sender: NCBA
+    sender: NCBA_BANK
     received_at: '2026-11-13T14:20:00+03:00'
     body: 'Dear JANE DOE, your MPESA transfer of KES. 300.00 has been processed successfully. MPESA ref number TJA0000003. NCBA, Go for it.'
     expect:
@@ -82,7 +84,7 @@ samples:
       time: '2026-11-13T14:20:00+03:00'
 
   - name: M-Pesa deposit into the NCBA account
-    sender: NCBA
+    sender: NCBA_BANK
     body: 'Dear JANE DOE your transaction of KES 700.00 to JANE DOE Acc 10******01 has been received with Mpesa Ref TJA0000004 on 10/11/2026 11:15 AM. NCBA, Go for it'
     expect:
       rule: mpesa_deposit
@@ -96,7 +98,7 @@ samples:
       time: '2026-11-10T11:15:00+03:00'
 
   - name: till payment
-    sender: NCBA
+    sender: NCBA_BANK
     received_at: '2026-11-14T17:45:00+03:00'
     body: 'Mpesa Till transfer of KES 500.00 to Example Grocers Westlands BANK REF. FTA26000DDDDD MPESA REF. TJA0000005 was successful. NCBA, Go for it.'
     expect:
