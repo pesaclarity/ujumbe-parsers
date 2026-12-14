@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../schema/fixtures.schema.json
+# Synthetic messages only: fake names, masked fake numbers, made-up references.
+pack: ncba
+samples:
+  - name: account debited
+    sender: NCBA
+    body: 'Your account 100****001 has been debited with KES 600.00 on 11/11/2026 at 20:29. Ref: FTA26000AAAAA. For queries call 0700000000.'
+    expect:
+      rule: account_alert
+      type: bank
+      direction: out
+      amount_minor: 60000
+      currency: KES
+      own_account: 100****001
+      receipt: FTA26000AAAAA
+      time: '2026-11-11T20:29:00+03:00'
+
+  - name: account debited for payment with a bank ref
+    sender: NCBA
+    body: 'Your account 100****001 has been debited with KES 1,250.00 on 12/11/2026 at 18:41 for payment. Bank Ref: FTA26000BBBBB. For queries call 0700000000.'
+    expect:
+      rule: account_alert
+      type: bank
+      direction: out
+      amount_minor: 125000
+      currency: KES
+      own_account: 100****001
+      receipt: FTA26000BBBBB
+      time: '2026-11-12T18:41:00+03:00'
+
+  - name: account credited
+    sender: NCBA
+    body: 'Your account 100****001 has been credited with KES 700.00 on 10/11/2026 at 11:14. Ref: FTA26000CCCCC. For queries call 0700000000.'
+    expect:
+      rule: account_alert
+      type: bank
+      direction: in
+      amount_minor: 70000
+      currency: KES
+      own_account: 100****001
+      receipt: FTA26000CCCCC
+      time: '2026-11-10T11:14:00+03:00'
+
+  - name: M-Pesa transfer to a name with the phone in brackets
+    sender: NCBA
+    received_at: '2026-11-11T20:30:00+03:00'
+    body: 'Dear JANE DOE, your MPESA transfer of KES. 600.00 to John Example (254700000001) has been processed successfully. MPESA ref number TJA0000001. NCBA, Go for it.'
+    expect:
+      rule: mpesa_transfer
+      type: sent
+      direction: out
+      amount_minor: 60000
+      counterparty: John Example
+      account: '254700000001'
+      receipt: TJA0000001
+      time: '2026-11-11T20:30:00+03:00'
+
+  - name: M-Pesa transfer to a name with a bare phone
+    sender: NCBA
+    received_at: '2026-11-12T09:05:00+03:00'
+    body: 'Dear JANE DOE, your MPESA transfer of KES. 450.00 to Mary Sample 254700000002 has been processed successfully. MPESA ref number TJA0000002. NCBA, Go for it.'
+    expect:
+      rule: mpesa_transfer
+      type: sent
+      direction: out
+      amount_minor: 45000
+      counterparty: Mary Sample
+      account: '254700000002'
+      receipt: TJA0000002
+      time: '2026-11-12T09:05:00+03:00'
+
+  - name: M-Pesa transfer with no recipient
+    sender: NCBA
+    received_at: '2026-11-13T14:20:00+03:00'
+    body: 'Dear JANE DOE, your MPESA transfer of KES. 300.00 has been processed successfully. MPESA ref number TJA0000003. NCBA, Go for it.'
+    expect:
+      rule: mpesa_transfer
+      type: sent
+      direction: out
+      amount_minor: 30000
+      receipt: TJA0000003
+      time: '2026-11-13T14:20:00+03:00'
+
+  - name: M-Pesa deposit into the NCBA account
+    sender: NCBA
+    body: 'Dear JANE DOE your transaction of KES 700.00 to JANE DOE Acc 10******01 has been received with Mpesa Ref TJA0000004 on 10/11/2026 11:15 AM. NCBA, Go for it'
+    expect:
+      rule: mpesa_deposit
+      type: paybill
+      direction: out
+      institution: mpesa
+      amount_minor: 70000
+      counterparty: JANE DOE
+      account: 10******01
+      receipt: TJA0000004
+      time: '2026-11-10T11:15:00+03:00'
+
+  - name: till payment
+    sender: NCBA
+    received_at: '2026-11-14T17:45:00+03:00'
+    body: 'Mpesa Till transfer of KES 500.00 to Example Grocers Westlands BANK REF. FTA26000DDDDD MPESA REF. TJA0000005 was successful. NCBA, Go for it.'
+    expect:
+      rule: till_payment
+      type: till
+      direction: out
+      amount_minor: 50000
+      counterparty: Example Grocers Westlands
+      receipt: FTA26000DDDDD
+      account: TJA0000005
+      time: '2026-11-14T17:45:00+03:00'
+
+  - name: promotion goes to the review inbox
+    sender: NCBA
+    body: 'Dear Customer, get up to 10% cashback on your NCBA card this festive season. T&Cs apply. NCBA, Go for it.'
+    expect: unmatched
