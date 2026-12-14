@@ -5,23 +5,41 @@
 const bundledPackSources = <String, String>{
   'airtel_money': r'''
 # yaml-language-server: $schema=../../schema/pack.schema.json
-# Review-only: no public sample of Airtel Money Kenya's wording was found
-# (Uganda and Tanzania samples differ in currency and language). Every
-# message goes to the review inbox, where the reader suggests the fields
-# and the person's answers teach the app the layout. Add rules once real
-# Kenyan wording is known (as synthetic fixtures). Sender confirmed for
-# Kenya: messages arrive from "airtelmoney"; senders compare
-# case-insensitively, so AirtelMoney and AIRTELMONEY match too.
+# The rules follow real Airtel Money Kenya messages, rewritten as synthetic
+# samples in fixtures.yaml. Anything else goes to the review inbox, where
+# the reader suggests the fields and the person's answers teach the app the
+# layout. Sender confirmed for Kenya: messages arrive from "airtelmoney";
+# senders compare case-insensitively, so AirtelMoney and AIRTELMONEY match
+# too.
 schema: 1
 id: airtel_money
 name: Airtel Money
-version: 0.1.1
+version: 0.2.0
 min_engine: 0.2.0
 currency: KES
 utc_offset: "+03:00"
 senders:
   - AirtelMoney
-rules: []
+
+rules:
+  # Money received. "receipt" is Airtel's TID and "account" the sender's
+  # own reference ("Sender TID"), which the sending side's message prints
+  # as its receipt (an M-Pesa send to AIRTEL MONEY, say), so the app can
+  # match the two. "counterparty" is the sender's name as printed; their
+  # number is not kept. The time has no "at".
+  - id: received
+    type: received
+    direction: in
+    time_format: "d/M/yy h:mm a"
+    pattern: '^TID:\s*(?<receipt>[A-Z0-9.]*[A-Z0-9])\.?\s+[Rr]eceived\s+Ksh\s*(?<amount>[\d,]+(?:\.\d{1,2})?)\s+from\s+(?<counterparty>.+?)(?:\s+\+?\d{9,12})?\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*Bal:\s*Ksh\s*(?<balance>[\d,]+(?:\.\d{1,2})?)\.?\s+Sender\s+TID:\s*(?<account>[A-Z0-9.]*[A-Z0-9])'
+
+  # A data or voice bundle paid for from the wallet. "receipt" is the
+  # leading numeric ID and "counterparty" the network paid.
+  - id: bundle
+    type: airtime
+    direction: out
+    time_format: "d/M/yy 'at' h:mm a"
+    pattern: '^(?<receipt>\d{11})\s+[Cc]onfirmed\.\s*Bundle\s+purchase\s+successful\s+of\s+Ksh\s*(?<amount>[\d,]+(?:\.\d{1,2})?)\s+via\s+(?<counterparty>.+?)\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+at\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*Bal:\s*Ksh\s*(?<balance>[\d,]+(?:\.\d{1,2})?)'
 ''',
   'co_op_bank': r'''
 # yaml-language-server: $schema=../../schema/pack.schema.json
@@ -103,6 +121,34 @@ rules:
     time_format: "d MMM yyyy 'at' HH:mm"
     pattern: '^You have received (?<amount>[\d,]+(?:\.\d{1,2})?) (?<currency>[A-Z]{3}) from (?<counterparty>.+?)(?: [\d*]{8,15})? to your Equity account (?<own_account>[\d*]+)\.\s*Ref\.\s*(?<receipt>[A-Z0-9]+) on (?<time>\d{1,2} [A-Z][a-z]{2} \d{4} at \d{2}:\d{2})'
 ''',
+  'etica': r'''
+# yaml-language-server: $schema=../../schema/pack.schema.json
+# Etica Capital's money market fund. The rule follows a real Etica notice,
+# rewritten as a synthetic sample in fixtures.yaml. Messages arrive
+# from ETICALTD (confirmed by the owner).
+schema: 1
+id: etica
+name: Etica Capital
+version: 0.1.0
+min_engine: 0.2.0
+currency: KES
+utc_offset: "+03:00"
+senders:
+  - ETICALTD
+
+rules:
+  # A withdrawal from the fund paid out to an M-Pesa number. "own_account"
+  # is the fund account it left, "account" and "counterparty" the M-Pesa
+  # number and its holder. "receipt" is the M-Pesa reference, which M-Pesa's
+  # own message for the same money ("You have received ... from ETICA
+  # CAPITAL LTD") also prints, so the app keeps one transfer for both. No
+  # time is printed; the engine uses the time the phone received it. The
+  # greeting is followed by a line break, and spacing varies.
+  - id: payout
+    type: withdrawal
+    direction: out
+    pattern: '^Dear\s+[^,]+,\s+Your\s+payment\s+of\s+(?<currency>[A-Z]{3})\s*(?<amount>[\d,]+(?:\.\d{2})?)\s+to\s+(?<account>\+?\d{9,12})\s+-\s+(?<counterparty>.+?)\s+from\s+account\s+(?<own_account>\S+)\s+\([^)]*\)\s+has\s+been\s+processed\s+successfully\.\s*Transaction\s+ref:\s*(?<receipt>[A-Z0-9]{10})\b'
+''',
   'im_bank': r'''
 # yaml-language-server: $schema=../../schema/pack.schema.json
 # Minimal starter pack. The message shape is illustrative and must be
@@ -110,8 +156,8 @@ rules:
 schema: 1
 id: im_bank
 name: I&M Bank
-version: 0.2.0
-min_engine: 0.2.0
+version: 0.3.0
+min_engine: 0.6.0
 currency: KES
 utc_offset: "+03:00"
 senders:
@@ -121,6 +167,7 @@ time_format: dd-MMM-yyyy HH:mm
 rules:
   - id: account_alert
     type: bank
+    balance_type: available
     direction_values:
       debited: out
       credited: in
@@ -134,8 +181,8 @@ rules:
 schema: 1
 id: kcb
 name: KCB
-version: 0.4.1
-min_engine: 0.4.0
+version: 0.5.0
+min_engine: 0.6.0
 currency: KES
 utc_offset: "+03:00"
 senders:
@@ -217,21 +264,26 @@ rules:
 
   - id: account_alert
     type: bank
+    balance_type: available
     direction_values:
       debited: out
       credited: in
     pattern: '^Dear Customer, (?<currency>[A-Z]{3}) ?(?<amount>[\d,]+\.\d{2}) has been (?<direction>debited|credited) (?:from|to) your account (?<own_account>[\d*]+) on (?<time>\d{2}/\d{2}/\d{4} at \d{2}:\d{2})\. Transaction Ref: (?<receipt>[A-Z0-9]+)\. Your available balance is [A-Z]{3} ?(?<balance>[\d,]+\.\d{2})\.'
 
-  # Sent from a KCB account to a mobile wallet; the receipt leads.
-  # "account" is the masked KCB account, "counterparty" the recipient.
+  # Sent from a KCB account to a mobile wallet; KCB's receipt leads.
+  # "own_account" is the masked KCB account, "counterparty" the recipient,
+  # and "account" the M-Pesa ref when printed ("M-PESA REF: ..."), which
+  # M-Pesa's own message for the same money prints as its receipt, so the
+  # app keeps one transfer for both.
   - id: wallet_transfer
     type: bank
     direction: out
     time_format: "yyyy-MM-dd hh:mm:ss a"
-    pattern: '^(?<receipt>[A-Z0-9]{16})\s+(?<currency>[A-Z]{3}) ?(?<amount>[\d,]+\.\d{2}) sent from (?<own_account>[\d*]+) to \S+ - (?<counterparty>.+?) on (?<time>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [AP]M)\.'
+    pattern: '^(?<receipt>[A-Z0-9]{16})\s+(?<currency>[A-Z]{3}) ?(?<amount>[\d,]+\.\d{2}) sent from (?<own_account>[\d*]+) to \S+ - (?<counterparty>.+?) on (?<time>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [AP]M)\.(?:\s*M-?PESA REF:?\s*(?<account>[A-Z0-9]{10})\b)?'
 
   - id: account_named
     type: bank
+    balance_type: available
     direction_values:
       debited: out
       credited: in
@@ -271,8 +323,8 @@ rules: []
 schema: 1
 id: mpesa
 name: M-Pesa
-version: 0.3.1
-min_engine: 0.3.0
+version: 0.5.0
+min_engine: 0.6.0
 currency: KES
 utc_offset: "+03:00"
 senders:
@@ -281,34 +333,80 @@ time_format: "d/M/yy 'at' h:mm a"
 
 # Rules are tried in order and the first match wins, so more specific
 # shapes (paybill, with "for account") come before general ones (sent).
+#
+# Every balance is the ledger balance: "New M-PESA balance" is the wallet's
+# posted balance after the transaction. It does not include the Fuliza
+# overdraft limit, and M-Pesa does not take holds or daily limits off it, so
+# it is not what the holder can spend now.
 rules:
+  # Saving into Ziidi, Safaricom's money market fund, typed as the statement
+  # pack types unit trust investments. Before "sent", which would also read
+  # it. The app records the other side on the Ziidi account.
+  - id: ziidi_deposit
+    type: paybill
+    balance_type: ledger
+    direction: out
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2})\s+sent\s+to\s+(?<counterparty>ZIIDI(?:\s+[A-Z]+)*?)(?:\s+for\s+account\s+(?<account>\S+))?\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+at\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*New\s+M-PESA\s+balance\s+is\s+Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction\s+cost,\s+Ksh(?<fee>[\d,]+\.\d{2})\.'
+
+  # Sent to an Airtel Money wallet. "account" is the Airtel number when
+  # printed. Before "paybill" and "sent", which would also read it.
+  - id: airtel_money_sent
+    type: sent
+    balance_type: ledger
+    direction: out
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2})\s+sent\s+to\s+(?<counterparty>AIRTEL\s+MONEY)(?:\s+for\s+account)?(?:\s+(?<account>\d{9,12}))?\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+at\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*New\s+M-PESA\s+balance\s+is\s+Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction\s+cost,\s+Ksh(?<fee>[\d,]+\.\d{2})\.'
+
   - id: paybill
     type: paybill
+    balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?) for account (?<account>\S+) on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?) for account (?<account>\S+) on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: sent
     type: sent
+    balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}))? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}))? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+
+  # Taking money out of Ziidi back into M-Pesa. Before "received".
+  - id: ziidi_withdraw
+    type: received
+    balance_type: ledger
+    direction: in
+    # Printed with no "at" before the time.
+    time_format: "d/M/yy h:mm a"
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*You\s+have\s+received\s+Ksh(?<amount>[\d,]+\.\d{2})\s+from\s+(?<counterparty>ZIIDI(?:\s+[A-Z0-9]+)*?)(?:\s+(?<account>\d{5,7}))?\.?\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*New\s+M-PESA\s+balance\s+is\s+Ksh(?<balance>[\d,]+\.\d{2})\.'
 
   - id: received
     type: received
+    balance_type: ledger
     direction: in
     pattern: '^(?:Congratulations! )?(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*You have received Ksh(?<amount>[\d,]+\.\d{2}) from (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}|\d{5,7}))?\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
 
+  # Money paid into Pochi la Biashara, the business wallet kept apart from
+  # the M-PESA balance. "own_account" is "Pochi" as printed, so the app
+  # records it, and its balance, on the Pochi account rather than M-Pesa's.
+  - id: pochi_received
+    type: received
+    balance_type: ledger
+    direction: in
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*You\s+have\s+received\s+Ksh(?<amount>[\d,]+\.\d{2})\s+from\s+(?<counterparty>.+?)(?:\s+(?<account>0\d{2,3}[\d*]{5,7}|\d{5,7}))?\.?\s+on\s+(?<time>\d{1,2}/\d{1,2}/\d{2}\s+at\s+\d{1,2}:\d{2}\s+[AP]M)\.?\s*New\s+(?<own_account>Pochi)\s+balance\s+is\s+Ksh(?<balance>[\d,]+\.\d{2})\.'
+
   - id: till
     type: till
+    balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Ksh(?<amount>[\d,]+\.\d{2}) paid to (?<counterparty>.+?)\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) paid to (?<counterparty>.+?)\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: withdrawal
     type: withdrawal
+    balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\.\s*on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\s*Withdraw Ksh(?<amount>[\d,]+\.\d{2}) from (?<account>\d+) - (?<counterparty>.+?) New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\s*Withdraw Ksh(?<amount>[\d,]+\.\d{2}) from (?<account>\d+) - (?<counterparty>.+?) New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: airtime
     type: airtime
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*You bought Ksh(?<amount>[\d,]+\.\d{2}) of airtime on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
@@ -322,8 +420,21 @@ rules:
     due_format: d/M/yy
     pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Fuliza M-(?:PESA|Pesa) amount is Ksh ?(?<amount>[\d,]+\.\d{2})\. Access Fee charged Ksh ?(?<fee>[\d,]+\.\d{2})\.(?: Total Fuliza M-(?:PESA|Pesa) outstanding amount is Ksh ?(?<owed>[\d,]+\.\d{2}) due on (?<due>\d{1,2}/\d{1,2}/\d{2})\.?)?'
 
+  # A full repayment clears Fuliza: nothing is owed after it, though the
+  # message prints no total. Engines before 0.5.0 skip this rule and read
+  # it with fuliza_repayment below.
+  - id: fuliza_repayment_full
+    min_engine: 0.5.0
+    type: fuliza_repayment
+    balance_type: ledger
+    direction: out
+    settles: true
+    ignore_case: true
+    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Ksh ?(?<amount>[\d,]+\.\d{2}) from your M-PESA has been used to fully pay your outstanding Fuliza M-PESA(?: amount)?\..*?M-PESA balance is Ksh ?(?<balance>[\d,]+\.\d{2})\.'
+
   - id: fuliza_repayment
     type: fuliza_repayment
+    balance_type: ledger
     direction: out
     # Wording varies: "M-Pesa" in mixed case, and "outstanding Fuliza
     # M-PESA amount" on partial repayments.
@@ -335,6 +446,7 @@ rules:
   # recipient ("debited").
   - id: reversal
     type: reversal
+    balance_type: ledger
     direction_values:
       credited: in
       debited: out
@@ -343,25 +455,29 @@ rules:
   # M-Shwari savings, typed as the statement pack types them.
   - id: mshwari_deposit
     type: paybill
+    balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred to (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*New M-Shwari saving account balance is Ksh[\d,]+\.\d{2}\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
+    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred to (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*New M-Shwari saving account balance is Ksh[\d,]+\.\d{2}\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
 
   - id: mshwari_withdraw
     type: received
+    balance_type: ledger
     direction: in
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred from (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-Shwari balance is Ksh[\d,]+\.\d{2}\s*\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
+    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred from (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-Shwari balance is Ksh[\d,]+\.\d{2}\s*\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
 
   # Airtime for another number; "account" holds that number.
   - id: airtime_other
     type: airtime
+    balance_type: ledger
     direction: out
     pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) of airtime for (?<account>\d{9,12}) on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
 
   # Cash deposited at an agent.
   - id: deposit
     type: received
+    balance_type: ledger
     direction: in
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\.\s*On (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\s*Give Ksh(?<amount>[\d,]+\.\d{2}) cash to (?<counterparty>.+?)\s+New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*On (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\s*Give Ksh(?<amount>[\d,]+\.\d{2}) cash to (?<counterparty>.+?)\s+New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
 ''',
   'ncba': r'''
 # yaml-language-server: $schema=../../schema/pack.schema.json
@@ -457,6 +573,150 @@ rules:
 
 /// The YAML source of every statement pack in `packs/*/statement.yaml`, by id.
 const bundledStatementPackSources = <String, String>{
+  'kcb_statement': r'''
+# yaml-language-server: $schema=../../schema/statement-pack.schema.json
+# The KCB transactional account statement (PDF). Column names and detail
+# wording follow the real layout; fixtures are synthetic.
+schema: 1
+id: kcb_statement
+institution: kcb
+name: KCB statement
+version: 0.1.0
+min_engine: 0.5.0
+currency: KES
+utc_offset: "+03:00"
+
+detect:
+  - '^\s*Transactional Account \S+ Statement\b'
+  - 'TXN Date\s+Value Date\s+Transaction Type\s+Transaction Details'
+
+# Printed at the top right of every page, over three lines.
+period: 'Statement Period:?\s+(?<start>\d{4}-\d{2}-\d{2})\s*-\s*(?<end>\d{4}-\d{2}-\d{2})'
+period_format: "yyyy-MM-dd"
+opening_balance: 'Balance at Period Start:?\s*KES\s*(?<amount>-?[\d,]+\.\d{2})'
+closing_balance: 'Balance at Period End:?\s*KES\s*(?<amount>-?[\d,]+\.\d{2})'
+
+columns:
+  - key: date
+    header: '^TXN Date$'
+    format: "dd/MMM/yyyy"
+    pattern: '^\d{2}/[A-Za-z]{3}/\d{4}$'
+  - key: value_date
+    header: '^Value Date$'
+  - key: kind
+    header: '^Transaction Type$'
+  - key: description
+    header: '^Transaction Details$'
+  - key: reference
+    header: '^Reference$'
+  # Money out is printed with a minus sign.
+  - key: money_out
+    header: '^Money Out$'
+    align: right
+    negative: true
+  - key: money_in
+    header: '^Money In$'
+    align: right
+  - key: balance
+    header: '^Running Balance$'
+    align: right
+
+row_starts_with: date
+order: detect
+# Cells are centred in their rows, so wrapped text sits above and below
+# the date, and a row can run over a page break.
+wrap: centered
+header_on_every_page: true
+# Every page overlays the statement date and period, in large type, on the
+# table.
+max_word_height: 2.5
+table_end:
+  - '^Showing page \d+ of \d+'
+skip:
+  # The opening balance, with no date; the summary prints it too.
+  - '^BALANCE FWD\b'
+
+# A charge is a separate row with the reference of its transaction.
+fees:
+  kind: '(?:\bCharge|\bFee)$'
+
+# First match wins. A row giving back an earlier one with the same
+# reference (a failed transfer, a refunded fee) is read as its reversal
+# before these rules.
+rules:
+  # To an M-Pesa number: "<2547... number>-<NAME>", the name often followed
+  # by "Mobile Money". Some print a prefix first, or no name.
+  - id: mobile_money
+    type: sent
+    kind: '^Mobile Money(?: Transfer)?$'
+    pattern: '(?:^|\s)(?<account>(?:254|0)\d{9})(?:\s*-\s*(?:\d+\s*-\s*)?(?<counterparty>.+?))?(?:\s+Mobile Money)?$'
+  - id: mobile_money_unnamed
+    type: sent
+    kind: '^Mobile Money(?: Transfer)?$'
+  # A Vooma wallet top-up, to a phone number.
+  - id: vooma_top_up
+    type: sent
+    kind: '^Vooma\b.*\bTop\b'
+    pattern: '(?:^|\s)(?<account>(?:254|0)\d{9})(?:\s*-\s*(?<counterparty>.+?))?(?:\s+Mobile Money)?$'
+  # The other bank's account holder, then their account number and bank.
+  - id: pesalink
+    type: sent
+    kind: '^Pesalink(?: Outgoing)?$'
+    pattern: '^(?<counterparty>.+?)(?:\s+\d[\d-]*-.*)?$'
+  - id: swift
+    type: sent
+    kind: '^Outward SWIFT\b'
+    pattern: '\bto\s+(?<counterparty>.+?)\s+-\s+(?<account>\d+)\b'
+  - id: swift_unnamed
+    type: sent
+    kind: '^Outward SWIFT\b'
+  # "Received from KES INWARD CLEARING ACCOUNT bank purpose <PAYER>".
+  - id: direct_credit
+    type: received
+    kind: '^Direct Credits?$'
+    pattern: '\bpurpose\s+(?<counterparty>.+)$'
+  - id: direct_credit_unnamed
+    type: received
+    kind: '^Direct Credits?$'
+  # Money in from M-Pesa through KCB Mobi: "Received ... <M-Pesa receipt>
+  # <number> <NAME> ...". The M-Pesa receipt is kept as the account, so the
+  # M-Pesa side of the same money pairs with it as an own transfer.
+  - id: mobi_received
+    type: received
+    kind: '^Mobi$'
+    pattern: '\b(?<account>[A-Z0-9]{10})\s+(?:254|0)\d{9}\s+(?<counterparty>.+?)(?:\s+\d+)?$'
+    ignore_case: false
+  - id: mobi
+    type: bank
+    kind: '^Mobi$'
+  # A KCB mobile loan (Vooma) paid into the account, and its recovery
+  # from the account, which the KCB SMS pack reads as a loan repayment.
+  - id: mobile_loan
+    type: bank
+    kind: '(?:\bLoan Disbursement|^MobileLoan)$'
+  - id: loan_repayment
+    type: loan_repayment
+    kind: '\bRecovery$'
+  # To a savings goal ("Goal Top Up <NAME>") or another account, and money
+  # in from one.
+  - id: transfer
+    type: sent
+    kind: '^Transfer$'
+    direction: out
+    pattern: '^(?:Goal Top Up\s+)?(?<counterparty>.+)$'
+  - id: transfer_in
+    type: received
+    kind: '^Transfer$'
+    direction: in
+    pattern: '^(?:transfer\s+(?:from\s+|to\s+)?)?(?<counterparty>.+)$'
+  # A card payment at a merchant, as KCB's card SMS reads it.
+  - id: card_payment
+    type: bank
+    kind: '^POS(?: Txn)?$'
+    pattern: '^(?:\d{6,}\s+)?(?<counterparty>.+)$'
+
+password_hint: kcb_statement
+''',
   'mpesa_statement': r'''
 # yaml-language-server: $schema=../../schema/statement-pack.schema.json
 # The Safaricom M-Pesa full statement (PDF). Column names and detail wording

@@ -60,6 +60,23 @@ ${includeAlert ? '''
     expect(report.failures.single, contains('fee_minor'));
   });
 
+  test('a balance left untyped is expected to be unspecified', () {
+    final yaml = fixtures().replaceFirst(
+      '      balance_minor: 325000\n',
+      '      balance_minor: 325000\n      balance_type: unspecified\n',
+    );
+    expect(PackFixtures.fromYaml(yaml).run(pack).passed, isTrue);
+  });
+
+  test('fails on a wrong balance type', () {
+    final yaml = fixtures().replaceFirst(
+      '      balance_minor: 325000\n',
+      '      balance_minor: 325000\n      balance_type: ledger\n',
+    );
+    final report = PackFixtures.fromYaml(yaml).run(pack);
+    expect(report.failures.single, contains('balance_type'));
+  });
+
   test('fails when a rule has no sample', () {
     final report = PackFixtures.fromYaml(
       fixtures(includeAlert: false),
