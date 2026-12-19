@@ -2,6 +2,33 @@
 
 All notable changes to this package are listed here. Versions follow [semantic versioning](https://semver.org); until 1.0 a minor version may break the pack format or the API.
 
+## [0.6.0](https://github.com/pesaclarity/ujumbe-parsers/compare/v0.3.0...v0.6.0) (2026-12-19)
+
+
+### Features
+
+* drop known notices such as KCB's declined card payments ([80fe7b2](https://github.com/pesaclarity/ujumbe-parsers/commit/80fe7b28c8f30158d95656cc80b594d798fb9162))
+* **kcb:** keep the M-Pesa ref of a send to a mobile wallet ([f2a9916](https://github.com/pesaclarity/ujumbe-parsers/commit/f2a99162d21eb1de3e564d5effe8b694ba47a958))
+* **kcb:** read KCB account statements ([d5d1987](https://github.com/pesaclarity/ujumbe-parsers/commit/d5d198704af18b9dc9110a638be75c7199e4b27c))
+* **kcb:** read KCB account statements ([34f6237](https://github.com/pesaclarity/ujumbe-parsers/commit/34f6237158d612eaaf4a0fc7918eec77348d3be6))
+* **mpesa:** a full Fuliza repayment says nothing is owed after it ([#70](https://github.com/pesaclarity/ujumbe-parsers/issues/70)) ([4481e08](https://github.com/pesaclarity/ujumbe-parsers/commit/4481e081db5b477a325c24273336895ce6758b1c))
+* **ncba:** add NCBA Bank pack ([#72](https://github.com/pesaclarity/ujumbe-parsers/issues/72)) ([01cbc0b](https://github.com/pesaclarity/ujumbe-parsers/commit/01cbc0bf54040dee631629fc4beec625387e8d72))
+* **parsers:** promote statement and message parsing updates from dev ([46975cd](https://github.com/pesaclarity/ujumbe-parsers/commit/46975cd64e05c5bb465f20f45f17e54d1891bb62))
+* read approved KCB card payments ([31f740b](https://github.com/pesaclarity/ujumbe-parsers/commit/31f740b0f7b4e5844f6958283f26daf71ca401b4))
+* read KCB loan repayments, Mobi credits and KCB's M-Pesa confirmations ([dca151e](https://github.com/pesaclarity/ujumbe-parsers/commit/dca151e24288784e13c968cbaa85170de9bba2c8))
+* read KCB PesaLink transfers and every account debit and credit channel ([51c8396](https://github.com/pesaclarity/ujumbe-parsers/commit/51c83961c3fe92dc2ba6c5632cec7b74a886b9d4))
+* read Ziidi, M-Shwari, Pochi, Etica, Airtel Money and cross-wallet codes ([70e5832](https://github.com/pesaclarity/ujumbe-parsers/commit/70e5832b1b0d3c8e659239d49ec51fc1327e91e4))
+* read Ziidi, Pochi, Airtel Money, Etica and cross-wallet transfer codes ([f987df4](https://github.com/pesaclarity/ujumbe-parsers/commit/f987df4b72e73b6c6647bed8f4acd317a1d3ece7))
+* say whether a reported balance is available or ledger ([#71](https://github.com/pesaclarity/ujumbe-parsers/issues/71)) ([cd6c49c](https://github.com/pesaclarity/ujumbe-parsers/commit/cd6c49cff97d71b8598395438a3085445c07e474))
+
+
+### Fixes
+
+* **engine:** enforce min_engine and per-feature engine gates ([4990983](https://github.com/pesaclarity/ujumbe-parsers/commit/4990983a3caafe5b544b77d50554caa8c645aebd))
+* **etica:** read messages from ETICALTD, the real sender ID ([14ded93](https://github.com/pesaclarity/ujumbe-parsers/commit/14ded93d4dcf21b3dce74240da518664de527c24))
+* match the real Ziidi, Etica and Airtel Money wording ([c29eef1](https://github.com/pesaclarity/ujumbe-parsers/commit/c29eef1dd294350ee8a009ac8b567002a377379a))
+* **packs:** mark Loop and Airtel Money as needing engine 0.2.0 ([3fd9299](https://github.com/pesaclarity/ujumbe-parsers/commit/3fd92993c574fdbf48dbf76c992dda325641c64d))
+
 ## [0.3.0](https://github.com/pesaclarity/ujumbe-parsers/compare/v0.1.0...v0.3.0) (2026-11-17)
 
 
