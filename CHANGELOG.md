@@ -2,7 +2,7 @@
 
 All notable changes to this package are listed here. Versions follow [semantic versioning](https://semver.org); until 1.0 a minor version may break the pack format or the API.
 
-## [0.4.0](https://github.com/pesaclarity/ujumbe-parsers/compare/v0.3.0...v0.4.0) (2026-12-19)
+## [0.6.0](https://github.com/pesaclarity/ujumbe-parsers/compare/v0.3.0...v0.6.0) (2026-12-19)
 
 
 ### Features
