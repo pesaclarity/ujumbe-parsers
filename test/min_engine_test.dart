@@ -72,6 +72,8 @@ List<String> _problems(String yaml, {String engine = engineVersion}) {
 }
 
 void main() {
+  _settlesTests();
+  _balanceTypeTests();
   group('semantic versions', () {
     test('accepts SemVer 2.0 versions', () {
       for (final v in [
@@ -371,15 +373,16 @@ row_starts_with: date
       }
     });
 
-    test('M-Pesa needs engine 0.3.0 and loads on it', () {
+    test('M-Pesa needs engine 0.6.0, which reads its balance types', () {
       final pack = ParserPack.fromYaml(
         bundledPackSources['mpesa']!,
-        engine: '0.3.0',
+        engine: '0.6.0',
       );
-      expect(pack.minEngineVersion, '0.3.0');
+      expect(pack.minEngineVersion, '0.6.0');
+      expect(pack.skippedRules, isEmpty);
       expect(
         () =>
-            ParserPack.fromYaml(bundledPackSources['mpesa']!, engine: '0.2.0'),
+            ParserPack.fromYaml(bundledPackSources['mpesa']!, engine: '0.5.0'),
         throwsA(isA<PackEngineException>()),
       );
     });
@@ -404,5 +407,153 @@ row_starts_with: date
     );
     final pack = await verifier.loadVerified(bytes, signature, engine: '0.3.0');
     expect(pack.minEngineVersion, '0.3.0');
+  });
+}
+
+/// A synthetic pack whose full repayment rule settles the debt, gated on
+/// the engine that reads `settles`, before a general repayment rule.
+const _settlesPack = r'''
+schema: 1
+id: example_wallet
+name: Example Wallet
+version: 1.0.0
+min_engine: 0.3.1
+currency: KES
+utc_offset: "+03:00"
+senders: [EXWALLET]
+rules:
+  - id: repaid_full
+    min_engine: 0.5.0
+    type: fuliza_repayment
+    direction: out
+    settles: true
+    pattern: '^Ksh(?<amount>[\d,]+\.\d{2}) fully repaid\. Balance Ksh(?<balance>[\d,]+\.\d{2})\.$'
+  - id: repaid
+    type: fuliza_repayment
+    direction: out
+    pattern: '^Ksh(?<amount>[\d,]+\.\d{2}) (?:fully|partially) repaid\. Balance Ksh(?<balance>[\d,]+\.\d{2})\.$'
+''';
+
+void _settlesTests() {
+  group('settles on a rule', () {
+    test('a full repayment leaves nothing owed', () {
+      final pack = ParserPack.fromYaml(_settlesPack);
+      final result =
+          SmsParser([
+                pack,
+              ]).parse(_sms('Ksh50.00 fully repaid. Balance Ksh10.00.'))
+              as ParsedTransaction;
+      expect(result.ruleId, 'repaid_full');
+      expect(result.owedMinor, 0);
+    });
+
+    test('a partial repayment says nothing of what is owed', () {
+      final pack = ParserPack.fromYaml(_settlesPack);
+      final result =
+          SmsParser([
+                pack,
+              ]).parse(_sms('Ksh50.00 partially repaid. Balance Ksh0.00.'))
+              as ParsedTransaction;
+      expect(result.ruleId, 'repaid');
+      expect(result.owedMinor, isNull);
+    });
+
+    test('an older engine skips the rule and reads the general one', () {
+      final pack = ParserPack.fromYaml(_settlesPack, engine: '0.4.0');
+      expect(pack.skippedRules.map((r) => r.id), contains('repaid_full'));
+      final result =
+          SmsParser([
+                pack,
+              ]).parse(_sms('Ksh50.00 fully repaid. Balance Ksh10.00.'))
+              as ParsedTransaction;
+      expect(result.ruleId, 'repaid');
+      expect(result.owedMinor, isNull);
+    });
+
+    test('settles needs min_engine 0.5.0', () {
+      final problems = _problems(
+        _settlesPack.replaceFirst('    min_engine: 0.5.0\n', ''),
+      );
+      expect(problems.join('\n'), contains('settles on a rule'));
+    });
+  });
+}
+
+/// A synthetic pack whose rule says its balance is the available one.
+const _balanceTypePack = r'''
+schema: 1
+id: example_bank
+name: Example Bank
+version: 1.0.0
+min_engine: 0.6.0
+currency: KES
+utc_offset: "+03:00"
+senders: [EXBANK]
+rules:
+  - id: avail
+    type: bank
+    direction: out
+    balance_type: available
+    pattern: '^Ksh(?<amount>[\d,]+\.\d{2}) paid\.(?: Avail Bal Ksh(?<balance>[\d,]+\.\d{2})\.)?$'
+  - id: plain
+    type: bank
+    direction: in
+    pattern: '^Ksh(?<amount>[\d,]+\.\d{2}) in\. Bal Ksh(?<balance>[\d,]+\.\d{2})\.$'
+''';
+
+ParseResult _parseBank(String body) =>
+    SmsParser([ParserPack.fromYaml(_balanceTypePack)]).parse(
+      SmsMessage(
+        sender: 'EXBANK',
+        body: body,
+        receivedAt: DateTime.utc(2026, 10, 26, 6),
+      ),
+    );
+
+void _balanceTypeTests() {
+  group('balance_type on a rule', () {
+    test('marks the balance the rule reads', () {
+      final r = _parseBank('Ksh100.00 paid. Avail Bal Ksh900.00.');
+      expect(r, isA<ParsedTransaction>());
+      r as ParsedTransaction;
+      expect(r.balanceMinor, 90000);
+      expect(r.balanceType, BalanceType.available);
+    });
+
+    test('is unspecified when the rule does not say', () {
+      final r =
+          _parseBank('Ksh100.00 in. Bal Ksh1,000.00.') as ParsedTransaction;
+      expect(r.balanceType, BalanceType.unspecified);
+    });
+
+    test('is null when no balance is printed', () {
+      final r = _parseBank('Ksh100.00 paid.') as ParsedTransaction;
+      expect(r.balanceMinor, isNull);
+      expect(r.balanceType, isNull);
+    });
+
+    test('needs min_engine 0.6.0', () {
+      final problems = _problems(
+        _balanceTypePack.replaceFirst('min_engine: 0.6.0', 'min_engine: 0.5.0'),
+      );
+      expect(problems.join('\n'), contains('balance_type on a rule'));
+    });
+
+    test('must be a known type', () {
+      final problems = _problems(
+        _balanceTypePack.replaceFirst('available', 'cleared'),
+      );
+      expect(problems.join('\n'), contains('balance_type'));
+    });
+
+    test('needs a balance group', () {
+      final problems = _problems(
+        _balanceTypePack.replaceFirst(
+          r'(?: Avail Bal Ksh(?<balance>[\d,]+\.\d{2})\.)?',
+          '',
+        ),
+      );
+      expect(problems.join('\n'), contains('captures no "balance" group'));
+    });
   });
 }

@@ -115,6 +115,7 @@ class FixtureSample {
     'amount_minor',
     'fee_minor',
     'balance_minor',
+    'balance_type',
     'receipt',
     'counterparty',
     'account',
@@ -155,6 +156,7 @@ class FixtureSample {
       'amount_minor': result.amountMinor,
       'fee_minor': result.feeMinor,
       'balance_minor': result.balanceMinor,
+      'balance_type': result.balanceType?.code,
       'receipt': result.receipt,
       'counterparty': result.counterparty,
       'account': result.account,
@@ -172,6 +174,10 @@ class FixtureSample {
         want = DateTime.parse(want);
       }
       if (field == 'currency') want ??= packCurrency;
+      // A balance whose type is left out must be unspecified.
+      if (field == 'balance_type' && expected['balance_minor'] != null) {
+        want ??= BalanceType.unspecified.code;
+      }
       if (want != actual[field]) {
         problems.add('$field: expected $want, got ${actual[field]}');
       }

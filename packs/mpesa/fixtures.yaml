@@ -12,6 +12,7 @@ samples:
       amount_minor: 150000
       fee_minor: 1500
       balance_minor: 325000
+      balance_type: ledger
       receipt: TJA0000001
       counterparty: JANE DOE
       account: 0700***001
@@ -27,6 +28,7 @@ samples:
       amount_minor: 120000
       fee_minor: 1500
       balance_minor: 203500
+      balance_type: ledger
       receipt: TJA0000002
       counterparty: EXAMPLE POWER LTD
       account: '1234567890'
@@ -41,6 +43,7 @@ samples:
       direction: in
       amount_minor: 200000
       balance_minor: 403500
+      balance_type: ledger
       receipt: TJA0000003
       counterparty: JOHN KAMAU
       account: 0700***002
@@ -55,6 +58,7 @@ samples:
       direction: in
       amount_minor: 500000
       balance_minor: 890450
+      balance_type: ledger
       receipt: TJA0000010
       counterparty: EXAMPLE SACCO
       time: '2026-10-27T08:05:00+03:00'
@@ -69,6 +73,7 @@ samples:
       amount_minor: 35000
       fee_minor: 0
       balance_minor: 368500
+      balance_type: ledger
       receipt: TJA0000004
       counterparty: EXAMPLE GROCERS
       time: '2026-10-26T13:45:00+03:00'
@@ -83,6 +88,7 @@ samples:
       amount_minor: 100000
       fee_minor: 2900
       balance_minor: 265600
+      balance_type: ledger
       receipt: TJA0000005
       counterparty: EXAMPLE AGENT SHOP NAIROBI
       account: '123456'
@@ -98,6 +104,7 @@ samples:
       amount_minor: 10000
       fee_minor: 0
       balance_minor: 255600
+      balance_type: ledger
       receipt: TJA0000006
       time: '2026-10-26T19:00:00+03:00'
 
@@ -136,26 +143,30 @@ samples:
     received_at: '2026-10-27T08:05:10+03:00'
     body: 'TJA0000008 Confirmed. Ksh 151.50 from your M-PESA has been used to fully pay your outstanding Fuliza M-PESA. Available Fuliza M-PESA limit is Ksh 2,000.00. M-PESA balance is Ksh8,753.00.'
     expect:
-      rule: fuliza_repayment
+      rule: fuliza_repayment_full
       type: fuliza_repayment
       direction: out
       amount_minor: 15150
       balance_minor: 875300
+      balance_type: ledger
       receipt: TJA0000008
       time: '2026-10-27T08:05:10+03:00'
+      owed_minor: 0
 
   - name: Fuliza repayment, mixed case
     sender: MPESA
     received_at: '2026-10-28T09:00:00+03:00'
     body: 'TJA0000021 Confirmed. Ksh 101.00 from your M-Pesa has been used to fully pay your outstanding Fuliza M-Pesa. Available Fuliza M-Pesa limit is Ksh 2,000.00. M-Pesa balance is Ksh1,899.00.'
     expect:
-      rule: fuliza_repayment
+      rule: fuliza_repayment_full
       type: fuliza_repayment
       direction: out
       amount_minor: 10100
       balance_minor: 189900
+      balance_type: ledger
       receipt: TJA0000021
       time: '2026-10-28T09:00:00+03:00'
+      owed_minor: 0
 
   - name: Fuliza partial repayment, outstanding amount
     sender: MPESA
@@ -167,6 +178,7 @@ samples:
       direction: out
       amount_minor: 5000
       balance_minor: 0
+      balance_type: ledger
       receipt: TJA0000022
       time: '2026-10-29T07:30:00+03:00'
 
@@ -179,6 +191,7 @@ samples:
       direction: in
       amount_minor: 150000
       balance_minor: 405600
+      balance_type: ledger
       receipt: TJA0000009
       account: TJA0000001
       time: '2026-10-26T20:00:00+03:00'
@@ -193,6 +206,7 @@ samples:
       amount_minor: 30000
       fee_minor: 0
       balance_minor: 295000
+      balance_type: ledger
       receipt: TJA0000010
       counterparty: MARY ATIENO
       time: '2026-10-26T09:20:00+03:00'
@@ -206,6 +220,7 @@ samples:
       direction: in
       amount_minor: 500000
       balance_minor: 903500
+      balance_type: ledger
       receipt: TJA0000011
       counterparty: EXAMPLE BANK 1
       account: '522522'
@@ -220,6 +235,7 @@ samples:
       direction: in
       amount_minor: 80000
       balance_minor: 983500
+      balance_type: ledger
       receipt: TJA0000012
       counterparty: EXAMPLE WALLET B2C
       time: '2026-10-26T10:15:00+03:00'
@@ -233,6 +249,7 @@ samples:
       direction: in
       amount_minor: 200000
       balance_minor: 1080600
+      balance_type: ledger
       receipt: TJA0000013
       counterparty: EXAMPLE AGENT SHOP
       time: '2026-10-26T14:30:00+03:00'
@@ -246,6 +263,7 @@ samples:
       direction: out
       amount_minor: 5000
       balance_minor: 1065600
+      balance_type: ledger
       receipt: TJA0000014
       account: '0700000003'
       time: '2026-10-26T15:05:00+03:00'
@@ -275,6 +293,7 @@ samples:
       amount_minor: 50000
       fee_minor: 0
       balance_minor: 24750
+      balance_type: ledger
       receipt: TJA0000016
       counterparty: M-Shwari
       time: '2026-10-26T16:00:00+03:00'
@@ -289,6 +308,7 @@ samples:
       amount_minor: 20000
       fee_minor: 0
       balance_minor: 44750
+      balance_type: ledger
       receipt: TJA0000017
       counterparty: M-Shwari
       time: '2026-10-26T16:10:00+03:00'
@@ -302,6 +322,7 @@ samples:
       direction: out
       amount_minor: 30000
       balance_minor: 14750
+      balance_type: ledger
       receipt: TJA0000018
       account: TJA0000011
       time: '2026-10-26T17:00:00+03:00'
@@ -315,3 +336,190 @@ samples:
     sender: MPESA
     body: 'Dear Customer, M-PESA services will be briefly unavailable tonight from 11:00 PM for planned maintenance.'
     expect: unmatched
+
+  - name: save into Ziidi
+    sender: MPESA
+    body: 'TJA0000030 Confirmed. Ksh1,000.00 sent to ZIIDI on 12/11/26 at 2:30 PM New M-PESA balance is Ksh50.00. Transaction cost, Ksh0.00.Amount you can transact within the day is 499,000.00. Save with Ziidi on *000#.'
+    expect:
+      rule: ziidi_deposit
+      type: paybill
+      direction: out
+      amount_minor: 100000
+      fee_minor: 0
+      balance_minor: 5000
+      balance_type: ledger
+      receipt: TJA0000030
+      counterparty: ZIIDI
+      time: '2026-11-12T14:30:00+03:00'
+
+  # Printed with no "at" before the time.
+  - name: withdraw from Ziidi
+    sender: MPESA
+    body: 'TJA0000031 Confirmed.You have received Ksh600.00 from ZIIDI on 13/11/26 5:03 PM. New M-PESA balance is Ksh650.00.  See all your balances now https://example.com/x.'
+    expect:
+      rule: ziidi_withdraw
+      type: received
+      direction: in
+      amount_minor: 60000
+      balance_minor: 65000
+      balance_type: ledger
+      receipt: TJA0000031
+      counterparty: ZIIDI
+      time: '2026-11-13T17:03:00+03:00'
+
+  - name: withdraw from M-Shwari into M-Pesa
+    sender: MPESA
+    body: 'TJA0000033 Confirmed.Ksh500.00 transferred from M-Shwari account on 13/11/26 at 10:00 AM. M-Shwari balance is Ksh1,000.00 .M-PESA balance is Ksh1,500.50 .Transaction cost Ksh.0.00'
+    expect:
+      rule: mshwari_withdraw
+      type: received
+      direction: in
+      amount_minor: 50000
+      fee_minor: 0
+      balance_minor: 150050
+      balance_type: ledger
+      receipt: TJA0000033
+      counterparty: M-Shwari
+      time: '2026-11-13T10:00:00+03:00'
+
+  - name: save into M-Shwari
+    sender: MPESA
+    body: 'TJA0000034 Confirmed.Ksh300.00 transferred to M-Shwari account on 13/11/26 at 10:30 AM. M-PESA balance is Ksh1,200.50 .New M-Shwari saving account balance is Ksh1,300.00. Transaction cost Ksh.0.00'
+    expect:
+      rule: mshwari_deposit
+      type: paybill
+      direction: out
+      amount_minor: 30000
+      fee_minor: 0
+      balance_minor: 120050
+      balance_type: ledger
+      receipt: TJA0000034
+      counterparty: M-Shwari
+      time: '2026-11-13T10:30:00+03:00'
+
+  # The twin of the etica pack's "payment processed" notice: same code.
+  - name: receive a withdrawal from a money market fund
+    sender: MPESA
+    body: 'TJA0000035 Confirmed.You have received Ksh400.00 from ETICA CAPITAL LTD on 14/11/26 at 11:10 AM New M-PESA balance is Ksh1,500.50.  Separate personal and business funds through Pochi la Biashara on *334#.'
+    expect:
+      rule: received
+      type: received
+      direction: in
+      amount_minor: 40000
+      balance_minor: 150050
+      balance_type: ledger
+      receipt: TJA0000035
+      counterparty: ETICA CAPITAL LTD
+      time: '2026-11-14T11:10:00+03:00'
+
+  # Bank to M-Pesa: the twin of KCB's own debit alert for the same money.
+  - name: receive from a KCB account
+    sender: MPESA
+    body: 'TJA0000036 Confirmed.You have received Ksh2,000.00 from KCB 1 522522 on 14/11/26 at 2:15 PM New M-PESA balance is Ksh5,000.50.'
+    expect:
+      rule: received
+      type: received
+      direction: in
+      amount_minor: 200000
+      balance_minor: 500050
+      balance_type: ledger
+      receipt: TJA0000036
+      counterparty: KCB 1
+      account: '522522'
+      time: '2026-11-14T14:15:00+03:00'
+
+  # The airtel_money pack's "Sender TID" for the same send is this receipt.
+  - name: send to an Airtel Money number
+    sender: MPESA
+    body: 'TJA0000037 Confirmed. Ksh100.00 sent to AIRTEL MONEY for account 0730000000 on 14/11/26 at 3:00 PM New M-PESA balance is Ksh4,885.50. Transaction cost, Ksh15.00.Amount you can transact within the day is 499,900.00.'
+    expect:
+      rule: airtel_money_sent
+      type: sent
+      direction: out
+      amount_minor: 10000
+      fee_minor: 1500
+      balance_minor: 488550
+      balance_type: ledger
+      receipt: TJA0000037
+      counterparty: AIRTEL MONEY
+      account: '0730000000'
+      time: '2026-11-14T15:00:00+03:00'
+
+  - name: send to Airtel Money with no number printed
+    sender: MPESA
+    body: 'TJA0000038 Confirmed. Ksh50.00 sent to AIRTEL MONEY on 14/11/26 at 3:10 PM New M-PESA balance is Ksh4,828.50. Transaction cost, Ksh7.00.'
+    expect:
+      rule: airtel_money_sent
+      type: sent
+      direction: out
+      amount_minor: 5000
+      fee_minor: 700
+      balance_minor: 482850
+      balance_type: ledger
+      receipt: TJA0000038
+      counterparty: AIRTEL MONEY
+      time: '2026-11-14T15:10:00+03:00'
+
+  - name: receive into Pochi la Biashara
+    sender: MPESA
+    body: 'TJA0000039 Confirmed.You have received Ksh200.00 from JOHN DOE 0711***000 on 15/11/26 at 8:40 AM New Pochi balance is Ksh1,200.00.'
+    expect:
+      rule: pochi_received
+      type: received
+      direction: in
+      amount_minor: 20000
+      balance_minor: 120000
+      balance_type: ledger
+      receipt: TJA0000039
+      counterparty: JOHN DOE
+      account: 0711***000
+      own_account: Pochi
+      time: '2026-11-15T08:40:00+03:00'
+
+  - name: send to Airtel Money, lower case and a double space
+    sender: MPESA
+    body: 'TJA0000044 confirmed. Ksh30.00 sent to AIRTEL MONEY  for account 254730000000 on 17/11/26 at 1:46 PM New M-PESA balance is Ksh120.50. Transaction cost, Ksh0.00.'
+    expect:
+      rule: airtel_money_sent
+      type: sent
+      direction: out
+      amount_minor: 3000
+      fee_minor: 0
+      balance_minor: 12050
+      balance_type: ledger
+      receipt: TJA0000044
+      counterparty: AIRTEL MONEY
+      account: '254730000000'
+      time: '2026-11-17T13:46:00+03:00'
+
+  - name: send money, with confirmed in lower case
+    sender: MPESA
+    body: 'TJA0000045 confirmed. Ksh250.00 sent to JANE DOE 0700***001 on 17/11/26 at 2:00 PM. New M-PESA balance is Ksh870.50. Transaction cost, Ksh7.00.'
+    expect:
+      rule: sent
+      type: sent
+      direction: out
+      amount_minor: 25000
+      fee_minor: 700
+      balance_minor: 87050
+      balance_type: ledger
+      receipt: TJA0000045
+      counterparty: JANE DOE
+      account: 0700***001
+      time: '2026-11-17T14:00:00+03:00'
+
+  - name: receive into Pochi from a lower-case name
+    sender: MPESA
+    body: 'TJA0000046 Confirmed.You have received Ksh150.00 from jane  doe 0700***002 on 17/11/26 at 3:15 PM New Pochi balance is Ksh1,350.00.'
+    expect:
+      rule: pochi_received
+      type: received
+      direction: in
+      amount_minor: 15000
+      balance_minor: 135000
+      balance_type: ledger
+      receipt: TJA0000046
+      counterparty: jane doe
+      account: 0700***002
+      own_account: Pochi
+      time: '2026-11-17T15:15:00+03:00'
