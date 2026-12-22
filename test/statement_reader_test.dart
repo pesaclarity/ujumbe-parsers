@@ -106,6 +106,58 @@ void main() {
     expect(till.balanceMinor, 500);
   });
 
+  test('the first rows sharing a second start from the right opening', () {
+    // A Fuliza draw and the payment it funds open the statement at one
+    // second, printed in the order whose balances also chain but start
+    // from 300. Only one order leads to the next row's balance.
+    const time = '2026-10-26 21:00:00';
+    final page = typesetPage([
+      'M-PESA STATEMENT',
+      const [
+        'Receipt No.',
+        'Completion Time',
+        'Details',
+        'Transaction Status',
+        'Paid In',
+        'Withdrawn',
+        'Balance',
+      ],
+      const [
+        'TJA0000021',
+        '2026-10-26 22:00:00',
+        'Funds received from',
+        'Completed',
+        '100.00',
+        '',
+        '100.00',
+      ],
+      const ['', '', '- EXAMPLE SENDER', '', '', '', ''],
+      const [
+        'TJA0000020',
+        time,
+        'OverDraft of Credit Party',
+        'Completed',
+        '300.00',
+        '',
+        '300.00',
+      ],
+      const [
+        'TJA0000020',
+        time,
+        'Merchant Payment Online to 5000002',
+        'Completed',
+        '',
+        '-300.00',
+        '0.00',
+      ],
+      const ['', '', '- EXAMPLE CAFE', '', '', '', ''],
+    ], mpesaColumns);
+    final read = StatementReader(_mpesa).read([page]);
+    expect(read.openingBalanceMinor, 0);
+    expect(read.balanceBreaks, isEmpty);
+    expect(read.closingBalanceMinor, 10000);
+  });
+
   test('statement rows share the SMS dedupe key', () {
     final sms =
         SmsParser([loadBundledPack('mpesa')]).parse(
