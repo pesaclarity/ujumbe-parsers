@@ -2,6 +2,14 @@
 
 All notable changes to this package are listed here. Versions follow [semantic versioning](https://semver.org); until 1.0 a minor version may break the pack format or the API.
 
+## [0.6.1](https://github.com/pesaclarity/ujumbe-parsers/compare/v0.6.0...v0.6.1) (2026-12-22)
+
+
+### Fixes
+
+* **statements:** the first rows sharing a second start from the right opening ([bb17d98](https://github.com/pesaclarity/ujumbe-parsers/commit/bb17d983235dcd6167e1a858039a051c3db6b131))
+* **statements:** the first rows sharing a second start from the right opening ([8be5d0d](https://github.com/pesaclarity/ujumbe-parsers/commit/8be5d0dce432639bc847ec84d9d61a668b2a5eb9))
+
 ## [0.6.0](https://github.com/pesaclarity/ujumbe-parsers/compare/v0.3.0...v0.6.0) (2026-12-19)
 
 
