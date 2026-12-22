@@ -233,24 +233,38 @@ class StatementReader {
   /// Statements print rows from the same second in no reliable order (an
   /// overdraft draw, the payment it funds and the fee can come in any
   /// order). Each such group is put in the order where the most rows have
-  /// a printed balance equal to the previous balance plus their amount.
+  /// a printed balance equal to the previous balance plus their amount,
+  /// counting whether the group's last balance leads to the rows after it.
+  /// For the first group, with no balance before it, the rows after it are
+  /// what tell the orders apart: each order chains within the group from a
+  /// different opening.
   static List<StatementLine> _chainSameTime(List<StatementLine> rows) {
     final result = <StatementLine>[];
     var start = 0;
     while (start < rows.length) {
-      var end = start;
-      while (end < rows.length && rows[end].time == rows[start].time) {
-        end++;
-      }
+      final end = _groupEnd(rows, start);
       final group = rows.sublist(start, end);
       result.addAll(
         group.length == 1
             ? group
-            : _chain(group, result.lastOrNull?.balanceMinor),
+            : _chain(
+                group,
+                result.lastOrNull?.balanceMinor,
+                rows.sublist(end, _groupEnd(rows, end)),
+              ),
       );
       start = end;
     }
     return result;
+  }
+
+  /// Where the run of rows sharing [rows]`[start]`'s time ends.
+  static int _groupEnd(List<StatementLine> rows, int start) {
+    var end = start;
+    while (end < rows.length && rows[end].time == rows[start].time) {
+      end++;
+    }
+    return end;
   }
 
   /// Groups larger than this keep their printed order: searching every
@@ -258,14 +272,21 @@ class StatementReader {
   static const _maxChainedGroup = 8;
 
   /// The order of [group] in which the most rows follow from the balance
-  /// before them, starting from [before] when it is known. Ties keep the
-  /// printed order.
-  static List<StatementLine> _chain(List<StatementLine> group, int? before) {
+  /// before them, starting from [before] when it is known, and the last
+  /// leads to one of the rows [after] it (the next time's rows). Ties keep
+  /// the printed order.
+  static List<StatementLine> _chain(
+    List<StatementLine> group,
+    int? before,
+    List<StatementLine> after,
+  ) {
     if (group.length > _maxChainedGroup) return group;
     bool follows(int? previous, StatementLine row) =>
         previous != null &&
         row.balanceMinor != null &&
         previous + row.netMinor == row.balanceMinor;
+    final full =
+        group.length - (before == null ? 1 : 0) + (after.isEmpty ? 0 : 1);
 
     var best = group;
     var bestLinks = -1;
@@ -276,11 +297,12 @@ class StatementReader {
     // first order where every row links.
     bool search(int? previous, int links) {
       if (path.length == group.length) {
-        if (links > bestLinks) {
-          bestLinks = links;
+        final total = links + (after.any((r) => follows(previous, r)) ? 1 : 0);
+        if (total > bestLinks) {
+          bestLinks = total;
           best = [...path];
         }
-        return links == group.length - (before == null ? 1 : 0);
+        return total == full;
       }
       final order = [
         for (var i = 0; i < group.length; i++)
