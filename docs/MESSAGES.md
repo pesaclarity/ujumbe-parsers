@@ -298,7 +298,7 @@ Example alert: KES 2,500.00 received from JANE DOE on 26/10/2026 at 10:02. Ref E
 
 ## M-Pesa
 
-Pack `mpesa` 0.5.0 · senders `MPESA` · rules `ziidi_deposit`, `airtel_money_sent`, `paybill`, `sent`, `ziidi_withdraw`, `received`, `pochi_received`, `till`, `withdrawal`, `airtime`, `fuliza`, `fuliza_repayment_full`, `fuliza_repayment`, `reversal`, `mshwari_deposit`, `mshwari_withdraw`, `airtime_other`, `deposit`
+Pack `mpesa` 0.5.1 · senders `MPESA` · rules `ziidi_deposit`, `airtel_money_sent`, `paybill`, `sent`, `ziidi_withdraw`, `received`, `pochi_received`, `till`, `withdrawal`, `airtime`, `fuliza`, `fuliza_repayment_full`, `fuliza_repayment`, `reversal`, `mshwari_deposit`, `mshwari_withdraw`, `airtime_other`, `deposit`
 
 **send money to a person** (`MPESA` → `sent` · money out)
 
@@ -514,6 +514,43 @@ TJA0000045 confirmed. Ksh250.00 sent to JANE DOE 0700***001 on 17/11/26 at 2:00 
 
 ```text
 TJA0000046 Confirmed.You have received Ksh150.00 from jane  doe 0700***002 on 17/11/26 at 3:15 PM New Pochi balance is Ksh1,350.00.
+```
+
+**29 Dec 2026 sequence, money in printing the balance before the repayment** (`MPESA` → `received` · money in)
+
+```text
+TJA0000101 Confirmed.You have received Ksh2,900.00 from Example Mutual Mobile Services 600000 on 29/12/26 at 4:16 PM New M-PESA balance is Ksh2,900.00.  See all your balances now https://example.com/aaaaa
+```
+
+**29 Dec 2026 sequence, full repayment with a line break and no Ksh before the balance** (`MPESA` → `fuliza_repayment_full` · money out)
+
+```text
+TJA0000102
+ Confirmed. Ksh 871.12 from your M-PESA has been used to fully pay your outstanding Fuliza M-PESA. Available Fuliza M-PESA limit is Ksh 5000.00. Your M-PESA balance is 2028.88.
+```
+
+**29 Dec 2026 sequence, send that Fuliza covered** (`MPESA` → `sent` · money out)
+
+```text
+TJA0000103 Confirmed. Ksh400.00 sent to JOHN  DOE 0700000101 on 29/12/26 at 4:15 PM. New M-PESA balance is Ksh0.00. Transaction cost, Ksh7.00.  Amount you can transact within the day is 498,391.00. See all your balances now https://example.com/bbbbb
+```
+
+**29 Dec 2026 sequence, Fuliza draw sharing the send's receipt** (`MPESA` → `fuliza` · money in)
+
+```text
+TJA0000103 Confirmed. Fuliza M-PESA amount is Ksh 407.00. Access Fee charged Ksh 4.07. Total Fuliza M-PESA outstanding amount is Ksh871.12 due on 28/01/27. To check daily charges, Dial *000#OK Select Query Charges
+```
+
+**29 Dec 2026 sequence, a later send** (`MPESA` → `sent` · money out)
+
+```text
+TJA0000104 Confirmed. Ksh800.00 sent to MARY  ROE 0700000102 on 29/12/26 at 9:39 PM. New M-PESA balance is Ksh1,578.05. Transaction cost, Ksh13.00.  Amount you can transact within the day is 481,953.17. See all your balances now https://example.com/bbbbb
+```
+
+**29 Dec 2026 sequence, saving into Ziidi** (`MPESA` → `ziidi_deposit` · money out)
+
+```text
+TJA0000105 Confirmed. Ksh80.00 sent to ZIIDI on 29/12/26 at 9:40 PM New M-PESA balance is Ksh1,498.05. Transaction cost, Ksh0.00.Amount you can transact within the day is 481,873.17. See all your balances now https://example.com/aaaaa
 ```
 
 ## NCBA Bank

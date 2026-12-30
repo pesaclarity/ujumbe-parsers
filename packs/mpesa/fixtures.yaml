@@ -1,5 +1,10 @@
 # yaml-language-server: $schema=../../schema/fixtures.schema.json
 # Synthetic messages only: fake names, masked fake numbers, made-up receipts.
+# The "29 Dec 2026 sequence" samples keep the wording, spacing, line breaks,
+# amounts and dates of real messages, with every receipt, name, number and
+# link replaced (owner decision D-26). Their receipts keep how the real ones
+# relate: the send and its Fuliza draw share one; the money in and the
+# repayment it paid have different ones.
 pack: mpesa
 samples:
   - name: send money to a person
@@ -523,3 +528,97 @@ samples:
       account: 0700***002
       own_account: Pochi
       time: '2026-11-17T15:15:00+03:00'
+
+  # 29 Dec 2026 sequence: KES 400.00 sent with Fuliza covering it, money in,
+  # Fuliza repaid from it, then two more sends.
+  - name: 29 Dec 2026 sequence, money in printing the balance before the repayment
+    sender: MPESA
+    body: 'TJA0000101 Confirmed.You have received Ksh2,900.00 from Example Mutual Mobile Services 600000 on 29/12/26 at 4:16 PM New M-PESA balance is Ksh2,900.00.  See all your balances now https://example.com/aaaaa'
+    expect:
+      rule: received
+      type: received
+      direction: in
+      amount_minor: 290000
+      balance_minor: 290000
+      balance_type: ledger
+      receipt: TJA0000101
+      counterparty: Example Mutual Mobile Services
+      account: '600000'
+      time: '2026-12-29T16:16:00+03:00'
+
+  - name: 29 Dec 2026 sequence, full repayment with a line break and no Ksh before the balance
+    sender: MPESA
+    received_at: '2026-12-29T16:16:40+03:00'
+    body: "TJA0000102\n Confirmed. Ksh 871.12 from your M-PESA has been used to fully pay your outstanding Fuliza M-PESA. Available Fuliza M-PESA limit is Ksh 5000.00. Your M-PESA balance is 2028.88."
+    expect:
+      rule: fuliza_repayment_full
+      type: fuliza_repayment
+      direction: out
+      amount_minor: 87112
+      balance_minor: 202888
+      balance_type: ledger
+      receipt: TJA0000102
+      time: '2026-12-29T16:16:40+03:00'
+      owed_minor: 0
+
+  - name: 29 Dec 2026 sequence, send that Fuliza covered
+    sender: MPESA
+    body: 'TJA0000103 Confirmed. Ksh400.00 sent to JOHN  DOE 0700000101 on 29/12/26 at 4:15 PM. New M-PESA balance is Ksh0.00. Transaction cost, Ksh7.00.  Amount you can transact within the day is 498,391.00. See all your balances now https://example.com/bbbbb'
+    expect:
+      rule: sent
+      type: sent
+      direction: out
+      amount_minor: 40000
+      fee_minor: 700
+      balance_minor: 0
+      balance_type: ledger
+      receipt: TJA0000103
+      counterparty: JOHN DOE
+      account: '0700000101'
+      time: '2026-12-29T16:15:00+03:00'
+
+  - name: 29 Dec 2026 sequence, Fuliza draw sharing the send's receipt
+    sender: MPESA
+    received_at: '2026-12-29T16:15:30+03:00'
+    body: 'TJA0000103 Confirmed. Fuliza M-PESA amount is Ksh 407.00. Access Fee charged Ksh 4.07. Total Fuliza M-PESA outstanding amount is Ksh871.12 due on 28/01/27. To check daily charges, Dial *000#OK Select Query Charges'
+    expect:
+      rule: fuliza
+      type: fuliza
+      direction: in
+      amount_minor: 40700
+      fee_minor: 407
+      receipt: TJA0000103
+      time: '2026-12-29T16:15:30+03:00'
+      owed_minor: 87112
+      due: '2027-01-28T00:00:00+03:00'
+
+  - name: 29 Dec 2026 sequence, a later send
+    sender: MPESA
+    body: 'TJA0000104 Confirmed. Ksh800.00 sent to MARY  ROE 0700000102 on 29/12/26 at 9:39 PM. New M-PESA balance is Ksh1,578.05. Transaction cost, Ksh13.00.  Amount you can transact within the day is 481,953.17. See all your balances now https://example.com/bbbbb'
+    expect:
+      rule: sent
+      type: sent
+      direction: out
+      amount_minor: 80000
+      fee_minor: 1300
+      balance_minor: 157805
+      balance_type: ledger
+      receipt: TJA0000104
+      counterparty: MARY ROE
+      account: '0700000102'
+      time: '2026-12-29T21:39:00+03:00'
+
+  - name: 29 Dec 2026 sequence, saving into Ziidi
+    sender: MPESA
+    body: 'TJA0000105 Confirmed. Ksh80.00 sent to ZIIDI on 29/12/26 at 9:40 PM New M-PESA balance is Ksh1,498.05. Transaction cost, Ksh0.00.Amount you can transact within the day is 481,873.17. See all your balances now https://example.com/aaaaa'
+    expect:
+      rule: ziidi_deposit
+      type: paybill
+      direction: out
+      amount_minor: 8000
+      fee_minor: 0
+      balance_minor: 149805
+      balance_type: ledger
+      receipt: TJA0000105
+      counterparty: ZIIDI
+      time: '2026-12-29T21:40:00+03:00'
