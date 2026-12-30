@@ -26,8 +26,8 @@ concurrency:
   group: release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
-# Checks run on the developer's machine (tool/check), not here. The build
-# still refuses to sign a pack whose fixtures fail.
+# Checks run on the developer's machine and on pull requests (check.yml),
+# not here. The build still refuses to sign a pack whose fixtures fail.
 jobs:
   release:
     name: Sign and publish packs

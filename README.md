@@ -239,7 +239,7 @@ tool/check --fast    # format, analyse, generated files, pack fixtures
 tool/check           # all of that, plus dart test and the JSON Schema checks
 ```
 
-Checks run on your machine, not on GitHub; see [CONTRIBUTING.md](CONTRIBUTING.md#checks-run-on-your-machine).
+Checks run on your machine and again on every pull request; see [CONTRIBUTING.md](CONTRIBUTING.md#checks-run-on-your-machine).
 
 ## Get involved
 
