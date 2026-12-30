@@ -40,6 +40,26 @@
                 }
               },
               {
+                "description": "The message must match this observation of the pack: figures the account showed, with no transaction. Fields left out must read as absent.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["observation", "time"],
+                "properties": {
+                  "observation": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+                  "balance_minor": { "type": "integer" },
+                  "balance_type": { "description": "What balance_minor is; defaults to unspecified when balance_minor is given.", "enum": ["available", "ledger", "unspecified"] },
+                  "owed_minor": { "type": "integer", "minimum": 0 },
+                  "limit_minor": { "type": "integer", "minimum": 0 },
+                  "due": { "type": "string" },
+                  "receipt": { "type": "string" },
+                  "account": { "type": "string" },
+                  "own_account": { "type": "string" },
+                  "institution": { "type": "string" },
+                  "currency": { "description": "ISO 4217 code; defaults to the pack's.", "type": "string", "pattern": "^[A-Z]{3}$" },
+                  "time": { "description": "ISO 8601 with offset.", "type": "string" }
+                }
+              },
+              {
                 "type": "object",
                 "additionalProperties": false,
                 "required": ["rule", "type", "direction", "amount_minor", "time"],
@@ -52,6 +72,7 @@
                   "balance_minor": { "type": "integer" },
                   "balance_type": { "description": "What balance_minor is; defaults to unspecified when balance_minor is given.", "enum": ["available", "ledger", "unspecified"] },
                   "owed_minor": { "type": "integer", "minimum": 0 },
+                  "limit_minor": { "description": "A credit limit read with the limit group; never owed.", "type": "integer", "minimum": 0 },
                   "due": { "type": "string" },
                   "receipt": { "type": "string" },
                   "counterparty": { "type": "string" },

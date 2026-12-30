@@ -12,7 +12,7 @@ dart pub get
 
 ## Checks run on your machine
 
-GitHub only builds and publishes releases; the checks run locally. Once per clone, turn on the git hook:
+The checks run locally and again on every pull request (`.github/workflows/check.yml` runs the same `tool/check`). Once per clone, turn on the git hook:
 
 ```sh
 tool/setup-hooks
@@ -24,7 +24,7 @@ Then every `git push` first checks that the titles of the commits being pushed f
 
 Adding or fixing an institution's pack is the most useful contribution. Follow "Adding an institution" in the [README](README.md).
 
-- Synthetic data only. Never commit a real message, name, phone number, account number or receipt, even partly masked.
+- Synthetic data only. Never commit a real message, name, phone number, account number or receipt, even partly masked. The one exception: the owner may supply real messages to pin down a format; they keep their wording, spacing, amounts and dates, with every receipt, name, number and link replaced, and say so in the fixture file.
 - Every rule needs at least one sample, and a pack is accepted only when all its samples pass.
 - Bump the pack's `version` when its rules change, then run `dart run tool/bundle_packs.dart` so the packaged copy matches and `dart run tool/message_examples.dart` so [docs/MESSAGES.md](docs/MESSAGES.md) does (see "Regenerating generated files" in the [README](README.md#regenerating-generated-files)).
 

@@ -1,0 +1,35 @@
+name: Check
+
+# Runs the same tool/check the pre-push hook runs, on every pull request, so
+# a pack or engine change cannot merge with failing fixtures, tests or
+# schema checks. Mark "Check / tool/check" as required in branch protection
+# for dev and main.
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: tool/check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # The same pinned version tool/check asks uvx for.
+      - run: pip install check-jsonschema==0.38.2
+      - run: tool/check

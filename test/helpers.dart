@@ -35,3 +35,24 @@ notices:
     ignore_case: true
     pattern: '^Your PIN was changed\.$'
 ''';
+
+/// [testPackYaml] for engine 0.7.0, with a credit line whose messages print
+/// a limit, and two observations. Synthetic sender and wording.
+final testObservationPackYaml =
+    '${testPackYaml.replaceFirst('currency:', 'min_engine: 0.7.0\ncurrency:')}'
+    r'''
+  - id: credit_draw
+    type: fuliza
+    direction: out
+    pattern: '^(?<receipt>EX\d{4}) Credit Ksh(?<amount>[\d,]+\.\d{2}) used\. Owed Ksh(?<owed>[\d,]+\.\d{2})\. Limit Ksh(?<limit>[\d,]+\.\d{2})\.$'
+observations:
+  - id: balance_enquiry
+    balance_type: available
+    pattern: '^Your balance on (?<time>\d{2}/\d{2}/\d{4} \d{2}:\d{2}) was Ksh(?<balance>[\d,]+\.\d{2})\.$'
+  - id: credit_enquiry
+    pattern: '^Credit owed Ksh(?<owed>[\d,]+\.\d{2})(?:, due (?<due>\d{2}/\d{2}/\d{4}))?\. Limit Ksh(?<limit>[\d,]+\.\d{2})\.$'
+    due_format: dd/MM/yyyy
+notices:
+  - id: promo
+    pattern: '^Win big'
+''';
