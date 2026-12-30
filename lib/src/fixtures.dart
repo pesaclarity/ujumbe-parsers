@@ -45,7 +45,8 @@ class PackFixtures {
   /// Runs every sample against [pack] and reports the results.
   ///
   /// A pack is valid only when [FixtureReport.passed] is true: every sample
-  /// matches and every rule and notice is exercised by at least one sample.
+  /// matches and every rule, observation and notice is exercised by at
+  /// least one sample.
   FixtureReport run(ParserPack pack) {
     final parser = SmsParser([pack]);
     final failures = <String>[];
@@ -54,10 +55,14 @@ class PackFixtures {
     }
     final covered = <String>{};
     final coveredNotices = <String>{};
+    final coveredObservations = <String>{};
     for (final sample in samples) {
       final result = parser.parse(sample.message);
       if (result is ParsedTransaction) covered.add(result.ruleId);
       if (result is KnownNotice) coveredNotices.add(result.noticeId);
+      if (result is BalanceObservation) {
+        coveredObservations.add(result.observationId);
+      }
       for (final problem in sample.check(result, packCurrency: pack.currency)) {
         failures.add('${sample.name}: $problem');
       }
@@ -65,6 +70,11 @@ class PackFixtures {
     for (final rule in pack.rules) {
       if (!covered.contains(rule.id)) {
         failures.add('rule "${rule.id}" has no passing sample');
+      }
+    }
+    for (final observation in pack.observations) {
+      if (!coveredObservations.contains(observation.id)) {
+        failures.add('observation "${observation.id}" has no passing sample');
       }
     }
     for (final notice in pack.notices) {
@@ -83,12 +93,14 @@ class PackFixtures {
 /// One synthetic message and what parsing it must produce.
 class FixtureSample {
   /// Creates a sample. A `null` [expected] means the message must be
-  /// [Unmatched], or, with a [notice], that [KnownNotice].
+  /// [Unmatched], or, with a [notice], that [KnownNotice]. With an
+  /// [observation], [expected] holds that [BalanceObservation]'s fields.
   const FixtureSample({
     required this.name,
     required this.message,
     required this.expected,
     this.notice,
+    this.observation,
   });
 
   /// Short description shown in failure reports.
@@ -104,6 +116,11 @@ class FixtureSample {
   /// The [PackNotice.id] the message must match (`expect: {notice: id}`),
   /// or `null` when it must not be a notice.
   final String? notice;
+
+  /// The [PackObservation.id] the message must match
+  /// (`expect: {observation: id, ...}`), or `null` when it must not be an
+  /// observation.
+  final String? observation;
 
   /// Every field a parsed sample is compared on. Fields left out of a
   /// fixture must parse as absent, so a rule cannot silently capture extra;
@@ -123,7 +140,25 @@ class FixtureSample {
     'currency',
     'time',
     'owed_minor',
+    'limit_minor',
     'due',
+    'institution',
+  ];
+
+  /// Every field an observation sample is compared on, as for [fields]:
+  /// fields left out must read as absent.
+  static const observationFields = [
+    'observation',
+    'balance_minor',
+    'balance_type',
+    'owed_minor',
+    'limit_minor',
+    'due',
+    'receipt',
+    'account',
+    'own_account',
+    'currency',
+    'time',
     'institution',
   ];
 
@@ -137,6 +172,28 @@ class FixtureSample {
           : ['expected notice "$notice", got ${_describe(result)}'];
     }
     final expected = this.expected;
+    final observation = this.observation;
+    if (observation != null && expected != null) {
+      if (result is! BalanceObservation) {
+        return [
+          'expected observation "$observation", got ${_describe(result)}',
+        ];
+      }
+      return _compare(expected, observationFields, {
+        'observation': result.observationId,
+        'balance_minor': result.balanceMinor,
+        'balance_type': result.balanceType?.code,
+        'owed_minor': result.owedMinor,
+        'limit_minor': result.limitMinor,
+        'due': result.due,
+        'receipt': result.receipt,
+        'account': result.account,
+        'own_account': result.ownAccount,
+        'currency': result.currency,
+        'time': result.time,
+        'institution': result.institution,
+      }, packCurrency);
+    }
     if (expected == null) {
       return result is Unmatched
           ? const []
@@ -164,9 +221,19 @@ class FixtureSample {
       'currency': result.currency,
       'time': result.time,
       'owed_minor': result.owedMinor,
+      'limit_minor': result.limitMinor,
       'due': result.due,
       'institution': result.institution,
     };
+    return _compare(expected, fields, actual, packCurrency);
+  }
+
+  static List<String> _compare(
+    Map<String, Object?> expected,
+    List<String> fields,
+    Map<String, Object?> actual,
+    String packCurrency,
+  ) {
     final problems = <String>[];
     for (final field in fields) {
       var want = expected[field];
@@ -189,6 +256,7 @@ class FixtureSample {
     ParsedTransaction(:final ruleId) => 'rule "$ruleId"',
     Unmatched() => 'unmatched',
     KnownNotice(:final noticeId) => 'notice "$noticeId"',
+    BalanceObservation(:final observationId) => 'observation "$observationId"',
     Ignored() => 'ignored',
   };
 
@@ -218,7 +286,24 @@ class FixtureSample {
     }
     Map<String, Object?>? expected;
     String? notice;
-    if (expect is YamlMap && expect.containsKey('notice')) {
+    String? observation;
+    if (expect is YamlMap && expect.containsKey('observation')) {
+      final id = expect['observation'];
+      observation = id is String ? id : null;
+      if (observation == null) {
+        problems.add('$at.expect.observation: must be a string');
+      }
+      expected = {for (final e in expect.entries) '${e.key}': e.value};
+      for (final key in expected.keys) {
+        if (!observationFields.contains(key)) {
+          problems.add('$at.expect.$key: not a field of an observation');
+        }
+      }
+      final time = expected['time'];
+      if (time is! String || DateTime.tryParse(time) == null) {
+        problems.add('$at.expect.time: must be an ISO 8601 time');
+      }
+    } else if (expect is YamlMap && expect.containsKey('notice')) {
       notice = expect['notice'] is String ? expect['notice'] as String : null;
       if (notice == null) problems.add('$at.expect.notice: must be a string');
       if (expect.length > 1) {
@@ -240,7 +325,8 @@ class FixtureSample {
       }
     } else if (expect != 'unmatched') {
       problems.add(
-        '$at.expect: must be a mapping, {notice: <id>} or "unmatched"',
+        '$at.expect: must be a mapping, {notice: <id>}, '
+        '{observation: <id>, ...} or "unmatched"',
       );
     }
     if (problems.length > start) return null;
@@ -253,6 +339,7 @@ class FixtureSample {
       ),
       expected: expected,
       notice: notice,
+      observation: observation,
     );
   }
 }

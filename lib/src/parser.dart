@@ -93,6 +93,87 @@ final class Unmatched extends ParseResult {
   final String reason;
 }
 
+/// A message that reports figures on an account without money moving, such
+/// as a balance or Fuliza enquiry, read by one of the pack's
+/// [ParserPack.observations]. It is not a transaction: store it as what the
+/// account showed at [time], never as money in or out. Holds no raw text.
+final class BalanceObservation extends ParseResult {
+  /// Creates an observation result.
+  const BalanceObservation({
+    required this.packId,
+    required this.packVersion,
+    required this.observationId,
+    required this.currency,
+    required this.time,
+    required this.timeFromMessage,
+    required this.rawHash,
+    this.balanceMinor,
+    this.balanceType,
+    this.owedMinor,
+    this.limitMinor,
+    this.due,
+    this.receipt,
+    this.account,
+    this.ownAccount,
+    this.institution,
+  });
+
+  /// The pack and version that produced this result.
+  final String packId;
+
+  /// See [packId].
+  final String packVersion;
+
+  /// The [PackObservation.id] that matched, e.g. `fuliza_enquiry`.
+  final String observationId;
+
+  /// ISO 4217 code: the one printed with the figures, else the pack's.
+  final String currency;
+
+  /// When the account showed these figures, in UTC.
+  final DateTime time;
+
+  /// Whether [time] came from the message text rather than the time the
+  /// phone received it.
+  final bool timeFromMessage;
+
+  /// [hashMessageBody] of the body.
+  final String rawHash;
+
+  /// The account's balance in minor units, if stated.
+  final int? balanceMinor;
+
+  /// What [balanceMinor] is. Null exactly when [balanceMinor] is.
+  final BalanceType? balanceType;
+
+  /// A debt's total owed in minor units, if stated.
+  final int? owedMinor;
+
+  /// A credit limit in minor units, if stated: what may be borrowed, never
+  /// what is owed.
+  final int? limitMinor;
+
+  /// When [owedMinor] is due, as the start of that day in the pack's offset.
+  final DateTime? due;
+
+  /// The institution's reference for the enquiry, if printed.
+  final String? receipt;
+
+  /// An account number or reference, as printed.
+  final String? account;
+
+  /// The account holder's own account number, as printed.
+  final String? ownAccount;
+
+  /// The pack id of the institution whose account this is, when it is not
+  /// [packId]'s own. Null for the pack's own accounts.
+  final String? institution;
+
+  /// The institution whose account showed these figures: [institution], or
+  /// else [packId].
+  String get accountInstitution => institution ?? packId;
+}
+
 /// A message parsed into a transaction. Holds no raw text.
 final class ParsedTransaction extends ParseResult {
   /// Creates a parsed transaction.
@@ -115,6 +196,7 @@ final class ParsedTransaction extends ParseResult {
     this.account,
     this.ownAccount,
     this.owedMinor,
+    this.limitMinor,
     this.due,
     this.institution,
   });
@@ -180,6 +262,10 @@ final class ParsedTransaction extends ParseResult {
   /// "Total Fuliza M-PESA outstanding amount". It includes charges the
   /// lender added since its last message.
   final int? owedMinor;
+
+  /// A credit limit in minor units, such as Fuliza's, if stated: what may
+  /// be borrowed, never what is owed.
+  final int? limitMinor;
 
   /// When [owedMinor] is due, as the start of that day in the pack's offset.
   final DateTime? due;
@@ -253,12 +339,13 @@ class SmsParser {
 
   final SenderFilter _filter;
 
-  /// Parses [message] into a [ParsedTransaction], an [Unmatched] message
+  /// Parses [message] into a [ParsedTransaction], a [BalanceObservation]
+  /// when it reports figures with no money moving, an [Unmatched] message
   /// for the review inbox, a [KnownNotice] when the pack knows the message
   /// is not a transaction, or [Ignored] when the sender is not selected.
   ///
-  /// Notices are tried only once no rule matches, so a notice never hides a
-  /// transaction.
+  /// Rules are tried first, then observations, then notices, so neither an
+  /// observation nor a notice hides a transaction.
   ParseResult parse(SmsMessage message) {
     final pack = _filter.packFor(message.sender);
     if (pack == null) return const Ignored();
@@ -268,6 +355,11 @@ class SmsParser {
       final match = rule.pattern.firstMatch(message.body);
       if (match == null) continue;
       return _build(pack, rule, match, message, rawHash);
+    }
+    for (final observation in pack.observations) {
+      final match = observation.pattern.firstMatch(message.body);
+      if (match == null) continue;
+      return _observe(pack, observation, match, message, rawHash);
     }
     for (final notice in pack.notices) {
       if (!notice.pattern.hasMatch(message.body)) continue;
@@ -317,6 +409,10 @@ class SmsParser {
 
     final fee = optionalMoney('fee');
     final balance = optionalMoney('balance');
+    final limit = optionalMoney('limit');
+    if (group('limit') != null && limit == null) {
+      return fail('unreadable limit');
+    }
     // A rule that settles the debt leaves nothing owed when no total is
     // printed.
     final owed = optionalMoney('owed') ?? (rule.settles ? 0 : null);
@@ -374,8 +470,85 @@ class SmsParser {
       account: group('account'),
       ownAccount: group('own_account'),
       owedMinor: owed,
+      limitMinor: limit,
       due: due,
       institution: rule.institution,
+    );
+  }
+
+  ParseResult _observe(
+    ParserPack pack,
+    PackObservation observation,
+    RegExpMatch match,
+    SmsMessage message,
+    String rawHash,
+  ) {
+    String? group(String name) {
+      if (!match.groupNames.contains(name)) return null;
+      final value = match.namedGroup(name)?.trim();
+      return value == null || value.isEmpty ? null : value;
+    }
+
+    Unmatched fail(String reason) => Unmatched(
+      packId: pack.id,
+      message: message,
+      rawHash: rawHash,
+      reason: '${pack.id}/${observation.id}: $reason',
+    );
+
+    // Each figure the message prints must read; a figure that does not is
+    // never taken as none.
+    final figures = <String, int?>{};
+    for (final name in observationFigures) {
+      final text = group(name);
+      final value = text == null ? null : parseMinorUnits(text);
+      if (text != null && value == null) return fail('unreadable $name');
+      figures[name] = value;
+    }
+    if (figures.values.every((v) => v == null)) {
+      return fail('no figure was printed');
+    }
+
+    DateTime? due;
+    final dueText = group('due');
+    if (dueText != null && observation.dueFormat != null) {
+      due = observation.dueFormat!.parse(dueText, utcOffset: pack.utcOffset);
+      if (due == null) return fail('unreadable due date "$dueText"');
+    }
+
+    final currencyText = group('currency');
+    final currency = currencyText == null
+        ? pack.currency
+        : currencyCode(currencyText);
+    if (currency == null) return fail('unknown currency "$currencyText"');
+
+    var time = message.receivedAt.toUtc();
+    final timeText = group('time');
+    final format = observation.timeFormat;
+    if (timeText != null && format != null) {
+      final parsed = format.parse(timeText, utcOffset: pack.utcOffset);
+      if (parsed == null) return fail('unreadable time "$timeText"');
+      time = parsed;
+    }
+
+    final balance = figures['balance'];
+    return BalanceObservation(
+      packId: pack.id,
+      packVersion: pack.version,
+      observationId: observation.id,
+      currency: currency,
+      time: time,
+      timeFromMessage: timeText != null,
+      rawHash: rawHash,
+      balanceMinor: balance,
+      balanceType: balance == null ? null : observation.balanceType,
+      owedMinor: figures['owed'],
+      limitMinor: figures['limit'],
+      due: due,
+      receipt: group('receipt'),
+      account: group('account'),
+      ownAccount: group('own_account'),
+      institution: observation.institution,
     );
   }
 }

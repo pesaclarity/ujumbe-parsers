@@ -2,7 +2,7 @@
 
 Every sample message the packs are tested with, generated from `packs/*/fixtures.yaml` by `tool/message_examples.dart`. Do not edit; regenerate with `dart run tool/message_examples.dart`.
 
-All samples are synthetic: fake names, masked fake numbers and made-up receipts, written in the shape of real alerts. "Review inbox" means no rule reads the message, so the person checks it once; "dropped" means a notice in the pack knows it is not a transaction, so the app drops it without asking.
+All samples are synthetic: fake names, masked fake numbers and made-up receipts, written in the shape of real alerts. "Review inbox" means no rule reads the message, so the person checks it once; "dropped" means a notice in the pack knows it is not a transaction, so the app drops it without asking; "no money moved" means an observation reads what the account showed, such as a balance enquiry, and adds no transaction.
 
 - [Airtel Money](#airtel-money)
 - [Co-operative Bank](#co-operative-bank)

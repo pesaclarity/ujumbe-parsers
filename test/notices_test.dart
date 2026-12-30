@@ -104,7 +104,7 @@ void main() {
       final result = parser.parse(sms('Your PIN was changed.'));
       expect(result, isA<Ignored>());
       final dropped = switch (result) {
-        ParsedTransaction() || Unmatched() => false,
+        ParsedTransaction() || BalanceObservation() || Unmatched() => false,
         Ignored() => true,
       };
       expect(dropped, isTrue);
