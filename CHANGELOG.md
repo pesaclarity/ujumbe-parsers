@@ -2,6 +2,22 @@
 
 All notable changes to this package are listed here. Versions follow [semantic versioning](https://semver.org); until 1.0 a minor version may break the pack format or the API.
 
+## [0.7.0](https://github.com/pesaclarity/ujumbe-parsers/compare/v0.6.1...v0.7.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* BalanceObservation is a new ParseResult subtype, so an exhaustive switch over ParseResult must handle it.
+
+### Features
+
+* read credit limits and balance enquiries without a transaction ([43feb8c](https://github.com/pesaclarity/ujumbe-parsers/commit/43feb8c85cb9a87605f261797181564ab7dad372))
+
+
+### Fixes
+
+* **mpesa:** read Fuliza messages with a line break after the receipt and no Ksh before the balance ([4cb6752](https://github.com/pesaclarity/ujumbe-parsers/commit/4cb6752aa0b975dadcdf77a2fef30626bd1f0747))
+
 ## [0.6.1](https://github.com/pesaclarity/ujumbe-parsers/compare/v0.6.0...v0.6.1) (2026-12-22)
 
 
