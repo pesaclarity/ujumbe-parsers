@@ -2,7 +2,7 @@
 schema: 1
 id: mpesa
 name: M-Pesa
-version: 0.5.0
+version: 0.5.1
 min_engine: 0.6.0
 currency: KES
 utc_offset: "+03:00"
@@ -39,13 +39,13 @@ rules:
     type: paybill
     balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?) for account (?<account>\S+) on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?) for account (?<account>\S+) on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: sent
     type: sent
     balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}))? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) sent to (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}))? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   # Taking money out of Ziidi back into M-Pesa. Before "received".
   - id: ziidi_withdraw
@@ -60,7 +60,7 @@ rules:
     type: received
     balance_type: ledger
     direction: in
-    pattern: '^(?:Congratulations! )?(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*You have received Ksh(?<amount>[\d,]+\.\d{2}) from (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}|\d{5,7}))?\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
+    pattern: '^(?:Congratulations! )?(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*You have received Ksh(?<amount>[\d,]+\.\d{2}) from (?<counterparty>.+?)(?: (?<account>0\d{2,3}[\d*]{5,7}|\d{5,7}))?\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
 
   # Money paid into Pochi la Biashara, the business wallet kept apart from
   # the M-PESA balance. "own_account" is "Pochi" as printed, so the app
@@ -75,19 +75,19 @@ rules:
     type: till
     balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) paid to (?<counterparty>.+?)\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\. Ksh(?<amount>[\d,]+\.\d{2}) paid to (?<counterparty>.+?)\.? on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: withdrawal
     type: withdrawal
     balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\s*Withdraw Ksh(?<amount>[\d,]+\.\d{2}) from (?<account>\d+) - (?<counterparty>.+?) New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\s*Withdraw Ksh(?<amount>[\d,]+\.\d{2}) from (?<account>\d+) - (?<counterparty>.+?) New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   - id: airtime
     type: airtime
     balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*You bought Ksh(?<amount>[\d,]+\.\d{2}) of airtime on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*You bought Ksh(?<amount>[\d,]+\.\d{2}) of airtime on (?<time>\d{1,2}/\d{1,2}/\d{2} at \d{1,2}:\d{2} [AP]M)\.\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.\s*Transaction cost, Ksh(?<fee>[\d,]+\.\d{2})\.'
 
   # Fuliza notices print no transaction time; the engine uses the time the
   # phone received the message.
@@ -97,7 +97,7 @@ rules:
     # The total still owed includes daily charges added since the last
     # message, so the app can tell them apart from draws and access fees.
     due_format: d/M/yy
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Fuliza M-(?:PESA|Pesa) amount is Ksh ?(?<amount>[\d,]+\.\d{2})\. Access Fee charged Ksh ?(?<fee>[\d,]+\.\d{2})\.(?: Total Fuliza M-(?:PESA|Pesa) outstanding amount is Ksh ?(?<owed>[\d,]+\.\d{2}) due on (?<due>\d{1,2}/\d{1,2}/\d{2})\.?)?'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+Confirmed\.\s*Fuliza\s+M-(?:PESA|Pesa)\s+amount\s+is\s+Ksh\s?(?<amount>[\d,]+\.\d{2})\.\s*Access\s+Fee\s+charged\s+Ksh\s?(?<fee>[\d,]+\.\d{2})\.(?:\s*Total\s+Fuliza\s+M-(?:PESA|Pesa)\s+outstanding\s+amount\s+is\s+Ksh\s?(?<owed>[\d,]+\.\d{2})\s+due\s+on\s+(?<due>\d{1,2}/\d{1,2}/\d{2})\.?)?'
 
   # A full repayment clears Fuliza: nothing is owed after it, though the
   # message prints no total. Engines before 0.5.0 skip this rule and read
@@ -109,7 +109,7 @@ rules:
     direction: out
     settles: true
     ignore_case: true
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Ksh ?(?<amount>[\d,]+\.\d{2}) from your M-PESA has been used to fully pay your outstanding Fuliza M-PESA(?: amount)?\..*?M-PESA balance is Ksh ?(?<balance>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+Confirmed\.\s*Ksh\s?(?<amount>[\d,]+\.\d{2})\s+from\s+your\s+M-PESA\s+has\s+been\s+used\s+to\s+fully\s+pay\s+your\s+outstanding\s+Fuliza\s+M-PESA(?:\s+amount)?\.[\s\S]*?M-PESA\s+balance\s+is\s+(?:Ksh\s?)?(?<balance>[\d,]+\.\d{2})\.'
 
   - id: fuliza_repayment
     type: fuliza_repayment
@@ -118,7 +118,7 @@ rules:
     # Wording varies: "M-Pesa" in mixed case, and "outstanding Fuliza
     # M-PESA amount" on partial repayments.
     ignore_case: true
-    pattern: '^(?<receipt>[A-Z0-9]{10}) Confirmed\. Ksh ?(?<amount>[\d,]+\.\d{2}) from your M-PESA has been used to (?:fully|partially) pay your outstanding Fuliza M-PESA(?: amount)?\..*?M-PESA balance is Ksh ?(?<balance>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+Confirmed\.\s*Ksh\s?(?<amount>[\d,]+\.\d{2})\s+from\s+your\s+M-PESA\s+has\s+been\s+used\s+to\s+(?:fully|partially)\s+pay\s+your\s+outstanding\s+Fuliza\s+M-PESA(?:\s+amount)?\.[\s\S]*?M-PESA\s+balance\s+is\s+(?:Ksh\s?)?(?<balance>[\d,]+\.\d{2})\.'
 
   # "account" holds the receipt of the transaction being reversed. Money
   # comes back to the sender ("credited") or is taken back from the
@@ -136,24 +136,24 @@ rules:
     type: paybill
     balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred to (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*New M-Shwari saving account balance is Ksh[\d,]+\.\d{2}\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred to (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*New M-Shwari saving account balance is Ksh[\d,]+\.\d{2}\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
 
   - id: mshwari_withdraw
     type: received
     balance_type: ledger
     direction: in
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred from (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-Shwari balance is Ksh[\d,]+\.\d{2}\s*\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) transferred from (?<counterparty>M-Shwari) account on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.\s*M-Shwari balance is Ksh[\d,]+\.\d{2}\s*\.\s*M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\s*\.\s*Transaction cost Ksh\.?\s*(?<fee>[\d,]+\.\d{2})'
 
   # Airtime for another number; "account" holds that number.
   - id: airtime_other
     type: airtime
     balance_type: ledger
     direction: out
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) of airtime for (?<account>\d{9,12}) on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*Ksh(?<amount>[\d,]+\.\d{2}) of airtime for (?<account>\d{9,12}) on (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\.?\s*New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
 
   # Cash deposited at an agent.
   - id: deposit
     type: received
     balance_type: ledger
     direction: in
-    pattern: '^(?<receipt>[A-Z0-9]{10}) [Cc]onfirmed\.\s*On (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\s*Give Ksh(?<amount>[\d,]+\.\d{2}) cash to (?<counterparty>.+?)\s+New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'
+    pattern: '^(?<receipt>[A-Z0-9]{10})\s+[Cc]onfirmed\.\s*On (?<time>\d{1,2}/\d{1,2}/\d{2}\s+at \d{1,2}:\d{2} [AP]M)\s*Give Ksh(?<amount>[\d,]+\.\d{2}) cash to (?<counterparty>.+?)\s+New M-PESA balance is Ksh(?<balance>[\d,]+\.\d{2})\.'

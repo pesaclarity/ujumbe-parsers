@@ -23,7 +23,28 @@ const allowedGroups = {
   'owed',
   // When that debt is due; read with the rule's `due_format`.
   'due',
+  // A credit limit, such as Fuliza's: what may be borrowed, never what is
+  // owed.
+  'limit',
 };
+
+/// Named groups an observation pattern may capture. It reads figures on an
+/// account and no money moving, so `amount`, `fee`, `direction` and
+/// `counterparty` are left out.
+const observationGroups = {
+  'receipt',
+  'account',
+  'own_account',
+  'currency',
+  'balance',
+  'owed',
+  'limit',
+  'due',
+  'time',
+};
+
+/// The groups of which an observation must capture at least one.
+const observationFigures = {'balance', 'owed', 'limit'};
 
 /// The engine version assumed when a pack does not set `min_engine`.
 const firstEngineVersion = '0.1.0';
@@ -57,6 +78,8 @@ const featureMinEngine = <String, String>{
   'notices': '0.4.0',
   'settles on a rule': '0.5.0',
   'balance_type on a rule': '0.6.0',
+  'the limit group': '0.7.0',
+  'observations': '0.7.0',
 };
 
 /// Which way money moved, from the account holder's point of view.
@@ -285,6 +308,41 @@ class PackNotice {
   final RegExp pattern;
 }
 
+/// A message shape that reports figures on an account without money moving,
+/// such as a balance or Fuliza enquiry. A message it matches parses as a
+/// `BalanceObservation`: no transaction, only what the account showed then.
+class PackObservation {
+  /// Creates an observation. Prefer [ParserPack.fromYaml], which validates.
+  const PackObservation({
+    required this.id,
+    required this.pattern,
+    required this.timeFormat,
+    this.dueFormat,
+    this.institution,
+    this.balanceType = BalanceType.unspecified,
+  });
+
+  /// Unique among its pack's observations, e.g. `fuliza_enquiry`.
+  final String id;
+
+  /// The compiled pattern, with named groups from [observationGroups] and
+  /// at least one of [observationFigures].
+  final RegExp pattern;
+
+  /// How to read the `time` group, if the pattern has one.
+  final MessageTimeFormat? timeFormat;
+
+  /// How to read the `due` group (a date, no time), if the pattern has one.
+  final MessageTimeFormat? dueFormat;
+
+  /// The pack id of the institution whose account the figures are on, when
+  /// it is not this pack's own. Null for the pack's own accounts.
+  final String? institution;
+
+  /// What the `balance` group reads, as for [PackRule.balanceType].
+  final BalanceType balanceType;
+}
+
 /// A validated parser pack for one institution.
 class ParserPack {
   /// Creates a pack. Prefer [ParserPack.fromYaml], which validates.
@@ -297,6 +355,7 @@ class ParserPack {
     required this.senders,
     required this.rules,
     this.notices = const [],
+    this.observations = const [],
     this.minEngineVersion = firstEngineVersion,
     this.skippedRules = const [],
   });
@@ -351,6 +410,7 @@ class ParserPack {
       'time_format',
       'rules',
       'notices',
+      'observations',
     });
     final schema = r.integer('schema');
     if (schema != null && schema != supportedPackSchema) {
@@ -460,6 +520,39 @@ class ParserPack {
       }
     }
 
+    final observations = <PackObservation>[];
+    if (doc.containsKey('observations')) {
+      requireEngine('observations', 'observations', minEngine);
+      final nodes = doc['observations'];
+      if (nodes is! YamlList) {
+        problems.add('observations: must be a list');
+      } else {
+        final seen = <String>{};
+        for (var i = 0; i < nodes.length; i++) {
+          final at = 'observations[$i]';
+          final observation = _readObservation(
+            nodes[i],
+            at,
+            defaultFormat,
+            problems,
+          );
+          if (observation == null) continue;
+          if (observation.institution == id) {
+            problems.add(
+              '$at.institution: "$id" is this pack; leave it out for the '
+              "pack's own accounts",
+            );
+          }
+          if (!seen.add(observation.id)) {
+            problems.add(
+              '$at.id: duplicate observation id "${observation.id}"',
+            );
+          }
+          observations.add(observation);
+        }
+      }
+    }
+
     if (problems.isNotEmpty) throw PackFormatException(source, problems);
     return ParserPack(
       id: id!,
@@ -471,6 +564,7 @@ class ParserPack {
       senders: List.unmodifiable(senders),
       rules: List.unmodifiable(rules),
       notices: List.unmodifiable(notices),
+      observations: List.unmodifiable(observations),
       skippedRules: List.unmodifiable(skipped),
     );
   }
@@ -502,6 +596,10 @@ class ParserPack {
   /// Messages known not to be transactions, tried in order after every rule
   /// has failed to match, so a notice never hides a transaction.
   final List<PackNotice> notices;
+
+  /// Messages that report figures on an account without money moving, tried
+  /// in order after every rule has failed to match and before the notices.
+  final List<PackObservation> observations;
 
   /// Rules left out because their own `min_engine` is newer than the engine
   /// that read the pack. Empty for every pack this engine fully reads.
@@ -591,7 +689,7 @@ class ParserPack {
     }
 
     final features = {
-      for (final g in const ['own_account', 'currency', 'owed', 'due'])
+      for (final g in const ['own_account', 'currency', 'owed', 'due', 'limit'])
         if (groups.contains(g)) 'the $g group',
       if (node.containsKey('due_format')) 'due_format',
       if (type == TransactionType.loanRepayment) 'the loan_repayment type',
@@ -681,6 +779,92 @@ class ParserPack {
     }
     if (problems.length > start) return null;
     return PackNotice(id: id!, pattern: pattern!);
+  }
+
+  /// Reads one observation, adding its problems to [problems].
+  static PackObservation? _readObservation(
+    Object? node,
+    String at,
+    MessageTimeFormat? defaultFormat,
+    List<String> problems,
+  ) {
+    if (node is! YamlMap) {
+      problems.add('$at: must be a mapping');
+      return null;
+    }
+    final start = problems.length;
+    final r = YamlFieldReader(node, problems, prefix: '$at.');
+    r.checkKeys(const {
+      'id',
+      'ignore_case',
+      'time_format',
+      'due_format',
+      'institution',
+      'balance_type',
+      'pattern',
+    });
+    final id = r.string('id', pattern: _idPattern);
+    final ignoreCase = r.boolean('ignore_case') ?? false;
+    final format = r.timeFormat('time_format', optional: true) ?? defaultFormat;
+    final dueFormat = r.timeFormat(
+      'due_format',
+      optional: true,
+      dateOnly: true,
+    );
+    final institution = r.string(
+      'institution',
+      optional: true,
+      pattern: _idPattern,
+    );
+    final balanceTypeText = r.string('balance_type', optional: true);
+    final balanceType = balanceTypeText == null
+        ? BalanceType.unspecified
+        : BalanceType.fromCode(balanceTypeText);
+    if (balanceTypeText != null && balanceType == null) {
+      problems.add(
+        '$at.balance_type: must be available, ledger or unspecified',
+      );
+    }
+    final patternText = r.string('pattern');
+    RegExp? pattern;
+    if (patternText != null) {
+      try {
+        pattern = RegExp(patternText, caseSensitive: !ignoreCase);
+      } on FormatException catch (e) {
+        problems.add('$at.pattern: does not compile: ${e.message}');
+      }
+    }
+    final groups = pattern == null
+        ? const <String>{}
+        : _namedGroups(patternText!).toSet();
+    for (final g in groups.difference(observationGroups)) {
+      problems.add('$at.pattern: group "$g" is not one of $observationGroups');
+    }
+    if (pattern != null && groups.intersection(observationFigures).isEmpty) {
+      problems.add(
+        '$at.pattern: must capture at least one of $observationFigures',
+      );
+    }
+    if (groups.contains('due') && dueFormat == null) {
+      problems.add('$at: captures "due" but no due_format is set');
+    }
+    if (groups.contains('time') && format == null) {
+      problems.add('$at: captures "time" but no time_format is set');
+    }
+    if (balanceTypeText != null &&
+        pattern != null &&
+        !groups.contains('balance')) {
+      problems.add('$at: sets balance_type but captures no "balance" group');
+    }
+    if (problems.length > start) return null;
+    return PackObservation(
+      id: id!,
+      pattern: pattern!,
+      timeFormat: groups.contains('time') ? format : null,
+      dueFormat: groups.contains('due') ? dueFormat : null,
+      institution: institution,
+      balanceType: balanceType!,
+    );
   }
 
   static Iterable<String> _namedGroups(String pattern) => RegExp(

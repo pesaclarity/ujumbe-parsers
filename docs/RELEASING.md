@@ -26,7 +26,7 @@ Everything else comes back as a `PackRejection` with a typed `PackRejectionReaso
 
 ## Making a release
 
-Changes go to `dev` through rebase-merged pull requests, so every commit lands on `dev` as is and must follow [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix: …`, `feat!: …` for a breaking change). `dev` reaches `main` only through a pull request that passes QA (the `Release gate` check), after `tool/check` has passed locally, merged with a merge commit.
+Changes go to `dev` through rebase-merged pull requests, so every commit lands on `dev` as is and must follow [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix: …`, `feat!: …` for a breaking change). `dev` reaches `main` only through a pull request that passes QA (the `Release gate` check), after `tool/check` has passed locally and on the pull request (the `Check` workflow), merged with a merge commit.
 
 1. Bump the `version` of every pack whose rules changed. If a pack relies on an engine feature added in this release, set its `min_engine` to the next engine version, so older apps skip it instead of failing on it.
 2. On `main`, release-please keeps a release pull request open. It sets the next version from the commit titles (`feat` bumps the minor, `fix` the patch; before 1.0 a breaking change bumps the minor), in `pubspec.yaml` and `engineVersion` together, and writes the `CHANGELOG.md` entry.

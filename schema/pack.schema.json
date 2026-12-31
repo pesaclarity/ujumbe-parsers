@@ -27,7 +27,7 @@
       "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
     },
     "min_engine": {
-      "description": "Oldest engine version (SemVer 2.0) that can read this pack. Defaults to 0.1.0. An engine older than this refuses the whole pack. It must be at least the version of every feature the pack uses: 0.2.0 for own_account, currency or an empty rules list, 0.3.0 for owed, due or due_format, 0.3.1 for min_engine on a rule, 0.4.0 for the loan_repayment type, institution on a rule or notices, 0.5.0 for settles on a rule, 0.6.0 for balance_type on a rule; the engine rejects a pack that understates it.",
+      "description": "Oldest engine version (SemVer 2.0) that can read this pack. Defaults to 0.1.0. An engine older than this refuses the whole pack. It must be at least the version of every feature the pack uses: 0.2.0 for own_account, currency or an empty rules list, 0.3.0 for owed, due or due_format, 0.3.1 for min_engine on a rule, 0.4.0 for the loan_repayment type, institution on a rule or notices, 0.5.0 for settles on a rule, 0.6.0 for balance_type on a rule, 0.7.0 for the limit group or observations; the engine rejects a pack that understates it.",
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
     },
@@ -57,6 +57,11 @@
       "description": "Messages from these senders known not to be transactions, such as a declined card payment. Tried in order, only when no rule matched; a match parses as a KnownNotice, which the app drops without storing it or asking the person. Needs min_engine 0.4.0.",
       "type": "array",
       "items": { "$ref": "#/$defs/notice" }
+    },
+    "observations": {
+      "description": "Messages from these senders that report figures on an account with no money moving, such as a balance or Fuliza enquiry. Tried in order once no rule matched, before notices; a match parses as a BalanceObservation, which the app keeps as what the account showed and never as a transaction. Write one only from a real message. Needs min_engine 0.7.0.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/observation" }
     }
   },
   "$defs": {
@@ -79,6 +84,36 @@
         "ignore_case": { "type": "boolean", "default": false },
         "pattern": {
           "description": "Dart regular expression matched against the whole body. A notice reads no fields, so it has no named groups; anchor it with ^ and keep it narrow, since a match is dropped without review.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "pattern"],
+      "properties": {
+        "id": {
+          "description": "Unique among the pack's observations; reported as BalanceObservation.observationId.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "ignore_case": { "type": "boolean", "default": false },
+        "time_format": { "$ref": "#/$defs/timeFormat" },
+        "due_format": { "$ref": "#/$defs/timeFormat" },
+        "balance_type": {
+          "description": "What the balance group reads, as for a rule. Needs a balance group.",
+          "enum": ["available", "ledger", "unspecified"],
+          "default": "unspecified"
+        },
+        "institution": {
+          "description": "The pack id of the institution whose account the figures are on, when it is not this pack's own.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "pattern": {
+          "description": "Dart regular expression. Named groups allowed: receipt, account, own_account, currency, balance, owed, limit, due and time; at least one of balance, owed and limit is required. No amount, fee, direction or counterparty: nothing moved.",
           "type": "string",
           "minLength": 1
         }
@@ -143,7 +178,7 @@
           "pattern": "^[a-z][a-z0-9_]*$"
         },
         "pattern": {
-          "description": "Dart regular expression. Named groups allowed: receipt, amount (required), direction, counterparty, account, own_account (the holder's own account number), currency (the code printed with the amount; else the pack's), balance, fee, time, owed (total still owed, e.g. Fuliza) and due (when it is due, read with due_format).",
+          "description": "Dart regular expression. Named groups allowed: receipt, amount (required), direction, counterparty, account, own_account (the holder's own account number), currency (the code printed with the amount; else the pack's), balance, fee, time, owed (total still owed, e.g. Fuliza), due (when it is due, read with due_format) and limit (a credit limit such as Fuliza's, never owed; needs min_engine 0.7.0).",
           "type": "string",
           "minLength": 1
         }

@@ -63,7 +63,9 @@ String renderExamples(List<PackDirectory> packs) {
       'made-up receipts, written in the shape of real alerts. "Review inbox" '
       'means no rule reads the message, so the person checks it once; '
       '"dropped" means a notice in the pack knows it is not a transaction, '
-      'so the app drops it without asking.',
+      'so the app drops it without asking; "no money moved" means an '
+      'observation reads what the account showed, such as a balance '
+      'enquiry, and adds no transaction.',
     )
     ..writeln();
   for (final p in packs) {
@@ -74,6 +76,10 @@ String renderExamples(List<PackDirectory> packs) {
     final rules = pack.rules.isEmpty
         ? 'none yet (review-only)'
         : pack.rules.map((r) => '`${r.id}`').join(', ');
+    final observations = pack.observations.isEmpty
+        ? ''
+        : ' · observations '
+              '${pack.observations.map((o) => '`${o.id}`').join(', ')}';
     final notices = pack.notices.isEmpty
         ? ''
         : ' · notices ${pack.notices.map((n) => '`${n.id}`').join(', ')}';
@@ -83,13 +89,17 @@ String renderExamples(List<PackDirectory> packs) {
       ..writeln()
       ..writeln(
         'Pack `${pack.id}` ${pack.version} · senders '
-        '${pack.senders.map((s) => '`$s`').join(', ')} · rules $rules$notices',
+        '${pack.senders.map((s) => '`$s`').join(', ')} · rules $rules'
+        '$observations$notices',
       );
     for (final sample in p.fixtures.samples) {
       final expected = sample.expected;
       final notice = sample.notice;
+      final observation = sample.observation;
       final result = notice != null
           ? 'notice `$notice` · dropped'
+          : observation != null
+          ? 'observation `$observation` · no money moved'
           : expected == null
           ? 'review inbox'
           : '`${expected['rule']}` · ${expected['direction'] == 'in' ? 'money in' : 'money out'}';
